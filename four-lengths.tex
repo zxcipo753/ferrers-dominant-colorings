@@ -1,0 +1,53 @@
+\section{Restoring the full columns}\label{sec:prefix}
+For this section orient the diagram $D$ with height $H$ at least its width $W$. Its four row multiplicities in decreasing order of length are $a,b,c,d$. Remove its $u$ full-height columns, keeping the $d$ empty rows in the remaining board $B$. Write $q_i=h_D(i)-h_D(i-1)$ for $1\le i\le H$. Every full-height column must use all $H$ labels. Thus the required multiplicity of label $i$ in $B$ is $p_i=q_i-u$. These numbers are nonnegative since $h_D(H)-h_D(H-1)\ge u$ and the differences decrease. Moreover $h_D(k)-ku\le h_B(k)$ for $k\le H$, by deleting the strip from a maximum union of $k$ matchings. The $p_i$ sum to $|B|$. Theorem~\ref{main} and the transfer argument therefore give a proper filling $T$ of $B$ with these multiplicities.
+
+The choice of $T$ matters. On $(5,4,4,3,1)$ take the four nonempty core rows to be $4231$, $231$, $312$ and $14$. Their multiplicities are $(4,3,3,2,0)$, as required. All three longest rows already contain $1,2,3$. Only two labels remain available to these three rows in the new column. The full diagram nevertheless has a dominant filling, with rows $54231$, $4312$, $3241$, $213$ and $1$.
+
+For a set $S$ of rows let $N_i(S)$ count its rows containing $i$ in $T$. Put
+\[
+  F_T(S)=\sum_{i=1}^H\min\{u,\ |S|-N_i(S)\}.
+\]
+This counts how many of the required new occurrences can use rows of $S$ if each label gets at most one place in each row. Write $[t]$ for the longest $t$ rows in their current order.
+\begin{theorem}\label{two-prefix}
+A four-length diagram has a dominant coloring if and only if some proper core of the prescribed type satisfies
+\[
+ F_T([a])\ge ua,\qquad F_T([a+b])\ge u(a+b).
+\]
+From any such core the coloring can be obtained while preserving the set of labels in each old column.
+\end{theorem}
+\begin{proof}
+Deleting the full columns from a dominant coloring gives the two inequalities by counting their entries. Conversely put $t=H-d$. Since all old occurrences lie in $[t]$, we have $F_T([t])=Hu-\sum_i(q_i-t)_+$. A union of $k$ matchings has at most $kt+du$ cells. Maximizing $h_D(k)-kt$ over $k$ shows $F_T([t])\ge ut$. At $H$ there is equality.
+
+Within each equal-length group, take next the row giving the largest increase in $F_T$. The marginal gain counts missing labels whose count of earlier missing rows is below $u$. This gain can only decrease as rows accumulate. The successive greedy gains within the group are thus nonincreasing. The prefix values lie above the chord connecting its endpoint values. After permuting rows inside groups, $F_T([k])\ge uk$ holds for every $k$.
+
+For each label mark its first $u$ missing rows. There are enough because $p_i\le H-u$. Sort the $Hu$ marks by row and cut this list into $H$ batches of $u$. A mark in batch $k$ comes from row at most $k$. Joining labels to their batches gives a $u$-regular bipartite multigraph. Its decomposition into perfect matchings assigns the marks to the $u$ new columns. Put each mark provisionally in the row of its batch. For each label, at most $k$ occurrences now lie in the first $k$ rows: its old rows and its marked rows were distinct, and a mark was moved only to a later or equal row.
+
+It remains to remove repetitions within rows. In the bipartite graph of column--label occurrences, let a column prefer deeper provisional rows and a label prefer earlier ones, breaking ties strictly. An occurrence in row $r$ of a column of height $h$ has $h-r$ preferred competitors at the column and at most $r-1$ at its label. Take a stable matching, place it in the next physical row, delete it, and repeat. Every surviving occurrence loses a preferred competitor in each round by stability. Hence it is placed by row $h$. The $h$ occurrences in the column occupy distinct rows and therefore fill the column. Every resulting row is a matching. This is the stable-matching argument used in bipartite list edge coloring \cite{galvin}.
+\end{proof}
+
+\section{Four lengths at every dilation}\label{sec:short}
+The following bound allows the longer side to be arbitrarily large. A template is \emph{primitive} when the greatest common divisor of its four row-group sizes and four column-group sizes is one. Dividing all eight sizes by this divisor gives the primitive template of a diagram.
+\begin{theorem}\label{short}
+Every positive integer dilation of a four-length primitive template with shorter side at most $12$ admits a dominant coloring. The same conclusion holds for every four-length primitive template whose eight group sizes are all at most five.
+\end{theorem}
+
+\paragraph{Bounding the height.}
+Let $\nu=h_D(1)$. For either critical prefix size $t=a,a+b$, the test in Theorem~\ref{two-prefix} is automatic if $t\le u$: the core leaves at least $u$ labels missing from each row. It is also automatic if $t\ge\nu$, since each label has at most $\nu-u$ old occurrences. Otherwise the last $u$ rows of $[t]$ miss at least $\sum_{r=t-u+1}^t(H+u-\lambda_r)$ incidences; each label contributes at most $u$ to this sum. In particular $H\ge 2W-u$ suffices, since $t<\nu\le W$. These tests scale with all eight group sizes: the minimum vertex cover formula gives $\nu(D^{[m]})=m\nu(D)$. For fixed $W\le12$ only $W\le H<2W-u$ remains.
+
+\paragraph{A test for adjoining any column group.}
+Delete a group of $v$ columns incident to the same row set $S$ and write $B$ for the remaining diagram. It has at most three positive lengths. At every endpoint $k$ of a constant run of $\delta(D)$ it suffices that, for all unions $R$ of original row groups in $S$,
+\begin{equation}\label{strip-test}
+ h_D(k)+h_{B[R]}(k)\le h_B(k)+k|R|+v(|S|-|R|).
+\end{equation}
+Here $B[R]$ is the restriction to the selected rows. To see this, start with a dominant coloring of $B$, padding with empty colors. For a row group of height $s_j$ in $S$ let $b_j(k)$ be its cumulative prefix load. Its available strip capacity is $U_j(k)=\min(vs_j,ks_j-b_j(k))$, a nondecreasing integer. At successive endpoints keep previously placed strip tickets and extend to $\min(vk,\sum_j U_j(k))$ in total. These totals are attainable since the individual capacities are nondecreasing. Expanding the sum of minima over subsets of groups, and using $\sum_{j\in R} b_j(k)\le h_{B[R]}(k)$, shows that \eqref{strip-test} supplies at least $h_D(k)-h_B(k)$ tickets. The column bound $vk$ suffices as well, by deletion.
+
+For clarity, these tickets yield nested sets of cells. Within each row group, sort all tickets by endpoint into piles of size $s_j$. Independently divide the tickets for a destination of width $w$ into $w$ piles of size $s_j$. The bipartite graph of the two pile assignments is $s_j$-regular. Edge coloring assigns physical rows so that their degrees differ by at most one at each prefix and each physical row sends $w$ tickets to that destination. In each destination, sort the tickets again by endpoint into piles of size $w$ and join their assigned rows to the piles. A proper $w$-edge-coloring assigns physical columns. Thus the prefix degree bounds hold on both sides, so no prefix can exceed $h_D(k)$. We have constructed nested optimal sets at the run endpoints. Lemma~5 of \cite{cfgv} converts these to a dominant coloring. To test every dilation at once, use the continuous envelopes of Section~6 in \eqref{strip-test}. Between consecutive breakpoints of the two left-hand envelopes the excess over the right-hand side is convex. It suffices to check these breakpoints and zero. Beyond their last breakpoint the left side is constant.
+
+\paragraph{Exact census.}
+Enumerate positive compositions of $H$ and $W$ into four parts, remove nonprimitive tuples, and choose one orientation in a square. For $4\le W\le12$ and $W\le H<2W-u$ this gives $1{,}432{,}335$ templates. The two prefix size estimates settle $1{,}217{,}915$ and the strip test settles $189{,}400$ more. Of the remaining $25{,}020$, the supplement gives coefficient certificates for $24{,}729$ (including $7{,}598$ reused from the box of size five). For the other $291$, apply the following bound at both critical prefixes. For any $k$ labels the number of their old entries in the first $t$ rows is at most
+\[
+ \min\{h_D(k)-uk, h_{B[[t]]}(k)\}.
+\]
+If this bound is at most $k(t-u)+u(H-t)$, the prefix test follows: expand $F_T([t])=Hu-\sum_i(N_i([t])+u-t)_+$ and maximize the surplus over label subsets. The program tests the continuous envelopes on $0\le k\le H$ using rational arithmetic, which implies the test at every dilation. For the independent box of eight group sizes at most five, the strip test settles $182{,}665$ of $195{,}487$ primitive templates up to transposition. Coefficient certificates settle the remaining $12{,}822$.
+
+The coefficient checks use the residue-class argument of Section~6: on each residue beyond the explicit small scales, three nonnegative integral allocations realize the initial margins and their first two forward differences. Their combination with coefficients $1,j,\binom j2$ realizes the margins at every index $j\ge0$. The short-side replay checks $187{,}559$ coefficient vectors. The supplement includes both enumerators, the compressed vectors and the exact verifiers. This completes the computer-assisted proof of Theorem~\ref{short}. Existence of a common core satisfying the two tests for arbitrary four-length diagrams remains open in this work.

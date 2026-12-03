@@ -1,0 +1,31 @@
+{
+  "title": "Dominant colorings of Ferrers diagrams with few distinct row lengths",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "<p>For a Ferrers diagram, let h(k) denote the maximum number of cells in a union of k matchings of its row-column graph. A dominant coloring attains these maxima simultaneously. We prove that every diagram with at most three distinct row lengths admits a dominant coloring, without a wideness hypothesis. An integral flow on six rectangles gives the prescribed color frequencies, and its cuts are controlled by row and column covers. For four distinct lengths, deleting the full-height columns reduces existence to two prefix inequalities on a single residual coloring. A stable-matching construction restores the columns whenever both inequalities hold. Using this criterion and exact integer certificates, we prove existence at every dilation when the primitive diagram has shorter side at most twelve, with no bound on its longer side. A second census covers all primitive templates whose eight group sizes are at most five. The unrestricted four-length case remains open.</p><p><strong>Author contributions and use of AI.</strong> Peiwei Wu and Qian Peng pursued Chow's question for diagrams with few row lengths, including the choice of a compatible core after deleting the full columns. Qian Peng is the corresponding author. Codex contributed to the flow and prefix constructions, case proofs, literature checks, manuscript drafting and revision, Lean files, and generation and testing of the computational certificates.</p>",
+  "creators": [
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669",
+      "affiliation": "The University of Melbourne"
+    },
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "affiliation": "The University of Melbourne"
+    }
+  ],
+  "version": "1.0.0",
+  "publication_date": "2026-12-03",
+  "keywords": [
+    "Ferrers diagrams",
+    "Latin tableau conjecture",
+    "bipartite edge coloring",
+    "chromatic difference sequence",
+    "wide partitions",
+    "matching ranks"
+  ],
+  "language": "eng",
+  "license": "cc-by-4.0",
+  "access_right": "open"
+}
