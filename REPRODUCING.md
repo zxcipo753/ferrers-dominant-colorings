@@ -1,4 +1,4 @@
-# Reproducing version 1.0.0
+# Reproducing version 1.1.0
 
 Compile the manuscript in the repository root with `tectonic paper.tex`. All the following commands start in `supplement/` (run `cd supplement` from the repository root).
 

@@ -1,290 +1,419 @@
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,geometry,microtype}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,geometry,microtype,tikz}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage[hidelinks]{hyperref}
 \geometry{paper=a4paper,textwidth=151mm,textheight=229mm}
-\hypersetup{pdftitle={Dominant colorings of Ferrers diagrams with few distinct row lengths},pdfauthor={Peiwei Wu and Qian Peng}}
+\hypersetup{
+  pdftitle={Dominant colorings of Ferrers diagrams: three distinct row lengths and four-length extensions},
+  pdfauthor={Peiwei Wu and Qian Peng}
+}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{prop}[theorem]{Proposition}
 \newtheorem{cor}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
 \newcommand{\pp}[1]{\left(#1\right)_{\!+}}
-\newcommand{\ty}{\operatorname{type}}
-\newcommand{\Area}{\mathcal A}
 \DeclareMathOperator{\diag}{diag}
 \setlength{\emergencystretch}{1.5em}
-\title{Dominant colorings of Ferrers diagrams\\with few distinct row lengths}
-\author{Peiwei Wu \qquad Qian Peng\\[3pt]
-\small The University of Melbourne\\
-\small Correspondence to \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}}
-\date{3 December 2026}
+\title{Dominant colorings of Ferrers diagrams:\\three distinct row lengths and four-length extensions}
+\author{Peiwei Wu\thanks{ORCID: \href{https://orcid.org/0009-0008-3096-1669}{0009-0008-3096-1669}}\qquad
+Qian Peng\thanks{Corresponding author (\href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}); ORCID: \href{https://orcid.org/0009-0009-2486-2485}{0009-0009-2486-2485}}}
+\date{5 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-For a Ferrers diagram, let $h(k)$ denote the maximum number of cells in a union of $k$ matchings of its row--column graph. A dominant coloring attains these maxima simultaneously. We prove that every diagram with at most three distinct row lengths admits a dominant coloring, without a wideness hypothesis. An integral flow on six rectangles gives the prescribed color frequencies, and its cuts are controlled by row and column covers. For four distinct lengths, deleting the full-height columns reduces existence to two prefix inequalities on a single residual coloring. A stable-matching construction restores the columns whenever both inequalities hold. Using this criterion and exact integer certificates, we prove existence at every dilation when the primitive diagram has shorter side at most twelve, with no bound on its longer side. A second census covers all primitive templates whose eight group sizes are at most five. The unrestricted four-length case remains open.
+For a Ferrers diagram, let $h(k)$ denote the maximum number of cells in a union of $k$ matchings of its row--column graph. A proper coloring is dominant if its color frequencies in nonincreasing order attain the prefix sums $h(k)$ for all $k$ simultaneously. We prove that every Ferrers diagram with at most three distinct positive row lengths admits a dominant coloring---and, equivalently, realizes every admissible frequency partition---without any wideness assumption. Concentrating the six rectangular blocks of a three-length diagram into three supplies reduces realization to an integral network flow whose $27$ cut inequalities follow from elementary row and column covers. For four distinct positive row lengths, deleting the full-height columns reduces existence to two row-prefix inequalities on a three-length core; whenever both inequalities hold, a greedy row ordering within equal-length groups and deferred acceptance restore the columns while preserving the old column palettes. Combining these prefix tests with a strip-lifting criterion and exact quadratic finite-difference certificates settles every positive integer dilation of every primitive four-length template of shorter side at most $12$ (with unbounded longer side), as well as every primitive template whose eight group sizes are at most $5$. Unrestricted existence for four distinct row lengths is not resolved by the present methods.
 \end{abstract}
-\noindent\textit{Keywords.} Ferrers graph, edge coloring, chromatic difference sequence, Latin tableau, wide partition.\\
+\noindent\textit{Keywords.} Ferrers graph, bipartite edge coloring, chromatic difference sequence, Latin tableau, wide partition, stable matching.\\
 \textit{2020 Mathematics Subject Classification.} 05C15, 05C70, 05B15.
-\section{Simultaneous optimality}
-Place a color in each cell of a Ferrers diagram without repeating a color in any row or column. The cells of any one color form a matching in the bipartite graph of rows and columns. Finding the most cells that $k$ colors can occupy is a maximum-flow problem. The difficulty arises on moving from $k$ to $k+1$: a coloring that attains the first maximum need not occur inside a coloring that attains the second. The Latin Tableau Conjecture asks for a single coloring attaining all these maxima. Chow posed this formulation as a question about dominant colorings \cite{mo}; the feasibility formulation goes back to the study of wide partitions by Chow, Fan, Goemans and Vondr\'ak \cite{cfgv}.
 
-Let $\lambda$ denote the sequence of row lengths in decreasing order and let $M=|\lambda|$. Write $h(k)$ for the maximum cardinality of the union of $k$ matchings, set $h(0)=0$, and put $\delta_i=h(i)-h(i-1)$. A coloring is \emph{dominant} if its colors in order of decreasing frequency have prefix sums $h(k)$. A partition $p$ of $M$ is \emph{admissible} if $\sum_{i=1}^k p_i\le h(k)$ for every $k$, with missing parts read as zero.
+\section{Introduction}
+A \emph{proper coloring} of a Ferrers diagram $\lambda=(\lambda_1\ge\dots\ge\lambda_H>0)$ assigns one color to each cell so that no color repeats in any row or column. The cells of a single color form a matching in the bipartite incidence graph between rows and columns. While the maximum cardinality $h(k)$ of a union of $k$ matchings is determined by a standard network flow, a union realizing $h(k)$ need not extend to one realizing $h(k+1)$. The \emph{Latin Tableau Conjecture} asks whether a single proper coloring attains $h(k)$ simultaneously for every $k$; Chow formulated this on MathOverflow in terms of dominant colorings \cite{mo}, following the feasibility perspective of Chow, Fan, Goemans and Vondr\'ak on wide partitions \cite{cfgv}.
+
+Write $M=|\lambda|=\sum_i\lambda_i$, set $h(0)=0$, and define $\delta_i=h(i)-h(i-1)$ for $i\ge1$. As shown in Section~\ref{sec:ranks}, the sequence $\delta=(\delta_1,\delta_2,\dots)$ is nonincreasing and nonnegative, so its nonzero terms form a partition of $M$. A proper coloring is \emph{dominant} if its color frequencies in nonincreasing order equal $\delta$ (up to trailing zeros), so that its $k$ largest color classes cover $h(k)$ cells for every $k$. A partition $p$ of $M$ is \emph{admissible} if $\sum_{i=1}^k p_i\le h(k)$ for all $k\ge1$, with missing parts read as zero. Our first main result settles all diagrams with at most three distinct row lengths.
+
 \begin{theorem}\label{main}
-Every Ferrers diagram with three distinct positive row lengths has a dominant coloring. On such a diagram a partition of the area is the type of a proper coloring if and only if it is admissible.
+Every Ferrers diagram with at most three distinct positive row lengths admits a dominant coloring. Moreover, a partition of its area is the frequency sequence of a proper coloring if and only if it is admissible.
 \end{theorem}
-The difference from the wide-partition case can already be seen on $(8,8,5,5,2,2,2)$. Its three shortest rows form $(2,2,2)$, which fails to dominate its conjugate. The conjugate of the whole diagram has width seven and height eight, so it too fails the first dominance inequality. Theorem~\ref{main} applies to this diagram in either orientation. On a wide diagram it gives a short deduction of Theorem~3 of Allsop, Kotlar and Wanless \cite{akw}; the precise implication is in Section~\ref{sec:wide}.
 
-Chow and Tiefenbruck \cite{ct} obtain the first four parts of $\delta$ simultaneously for arbitrary shapes and report enumeration inside a $12$ by $12$ square. McAuley \cite{five} reports a fifth-matching extension in a preprint. Our restriction concerns the number of distinct lengths; the number of positive parts of $\delta$ is unbounded. Daugherty et al.\ \cite{dfl} study Latin fillings of wide shapes and their enumeration. We use the term \emph{Latin filling} for the convention in which row $i$ uses precisely $1,\ldots,\lambda_i$.
+Theorem~\ref{main} requires no wideness hypothesis; for instance, $(8,8,5,5,2,2,2)$ fails wideness in both orientations: its three shortest rows $(2,2,2)$ do not dominate their conjugate $(3,3)$, and its conjugate has width $7$ and height $8$, violating the first dominance inequality. When a diagram is wide, Theorem~\ref{main} yields a short proof of Theorem~3 of Allsop, Kotlar and Wanless \cite{akw} on Latin fillings (Section~\ref{sec:wide}). For general shapes, Chow and Tiefenbruck \cite{ct} obtain the first four parts of $\delta$ simultaneously and verify the conjecture inside a $12\times 12$ box, and McAuley \cite{five} obtains a fifth matching; Daugherty et al.\ \cite{dfl} study Latin fillings of wide diagrams, where row $i$ must use precisely $1,\dots,\lambda_i$. Here the number of distinct row lengths is bounded while the number of colors is unrestricted.
 
-To see how the integer problem arises, orient the diagram with width at least its height. Every color in a dominant coloring must occur in each full-width row. On a square bounding box, the full-height columns also prescribe a load for each color. On a rectangle those column loads are free, and distributing them evenly can fail. For $(6,3,2)$ the required sizes are $(3,3,2,1,1,1)$. The two leftmost columns contain six cells. Giving each color one of them would force the three singleton colors into two cells of the top row. A valid coloring has rows $(5,6,2,1,3,4)$, $(2,3,1)$ and $(1,2)$. Our construction chooses the left-column loads together with the other block counts.
+Even with three row lengths, selecting column loads in the leftmost strip cannot be done independently of the remaining blocks. Orient $(6,3,2)$ with width $W=6$ and height $H=3$; its dominant frequencies are $(3,3,2,1,1,1)$. The two leftmost columns hold six cells, yet assigning each of the six colors one cell there forces all three singleton colors into the two leftmost cells of the top row, which is impossible. A valid coloring has rows $(5,6,2,1,3,4)$, $(2,3,1)$, and $(1,2)$. Our network in Section~\ref{sec:flow} coordinates the left-column loads with the remaining five rectangular blocks simultaneously, and its $27$ cut conditions are verified in Section~\ref{sec:cuts} (and independently checked in Lean~4.33.1).
 
-With four row lengths, deleting a full column group always gives a colorable board, but a legitimate coloring of it may be impossible to extend. Section~\ref{sec:prefix} identifies two row prefixes that suffice when entries may be rearranged in their old columns. Theorem~\ref{short} applies this criterion to whole families of dilations.
+For four distinct positive row lengths, deleting the full-height columns always leaves an admissible frequency list on a three-length core, so Theorem~\ref{main} supplies a proper core coloring; however, not every such core extends to a dominant coloring of the full diagram. Section~\ref{sec:prefix} characterizes extendibility by two row-prefix inequalities (Theorem~\ref{two-prefix}), showing that a greedy row ordering and deferred acceptance restore all deleted columns whenever both inequalities hold. Section~\ref{sec:short} combines these prefix bounds with a strip-lifting criterion and exact quadratic finite-difference certificates to verify existence at every positive integer dilation for all primitive four-length templates of shorter side at most $12$ and all those with all eight group sizes at most $5$ (Theorem~\ref{short}).
 
-\section{Ranks and block counts}
-The row--column network has an arc of capacity $k$ from the source to each row and from each column to the sink; each occupied cell is an arc of capacity one. An integral flow selects a bipartite graph of maximum degree at most $k$, whose edges decompose into $k$ matchings by K\H{o}nig's edge-coloring theorem. A cut selecting a set of $s$ row and column vertices and leaving $D$ cells uncovered costs $ks+D$. Thus $h(k)$ is the minimum of these affine functions. Its increments are nonnegative, nonincreasing integers. At $k=\max(\lambda_1,\ell(\lambda))$ the whole board is covered.
-
-For $q_i=\delta_i$, or for any admissible decreasing list of the same length and area, put
+\section{Ranks, covers, and edge detachment}\label{sec:ranks}
+To express $h(k)$ as a flow optimum, form the directed network with source $s$, sink $t$, an arc of capacity $k$ from $s$ to each row and from each column to $t$, and an arc of capacity $1$ from row $r$ to column $c$ for each occupied cell $(r,c)$. By integrality of maximum flow and K\H{o}nig's edge-coloring theorem, an integral flow of value $v$ corresponds to a bipartite subgraph of maximum degree at most $k$ with $v$ edges, which decomposes into $k$ matchings. An $s$--$t$ cut selecting $r$ rows and $c$ columns (with $s=r+c$ selected vertices) and leaving $D$ cells uncovered has capacity $ks+D$. Hence
 \[
- G(s)=\sum_i(q_i-s)_+=\max_{k\ge0}\left(\sum_{i=1}^k q_i-ks\right).
+ h(k)=\min_{R,C}\bigl[k(|R|+|C|)+D(R,C)\bigr],
 \]
-Whenever $s$ vertices leave $D$ cells uncovered, we have
-\begin{equation}\label{cover} G(s)\le D. \end{equation}
-We will use covers consisting of arbitrary row and column groups; no requirement of disjoint neighborhoods is imposed.
+where $D(R,C)$ is the number of cells outside $R\times\text{(columns)}$ and $\text{(rows)}\times C$. Since the pointwise minimum of affine functions of $k$ is concave and $h(k)$ is nondecreasing and integral, its increments $\delta_i=h(i)-h(i-1)$ are nonincreasing nonnegative integers. At $k=\max(\lambda_1,H)$ the whole diagram is covered, so $h(k)=M$.
 
-Rows of equal length and columns of equal height partition a diagram into complete rectangular blocks. A quota assigns a nonnegative integer to each (color, occupied block) pair. The block totals must equal the block areas, and for each color its sums in each row or column group must be at most the corresponding group size.
+For $\delta$, or any admissible nonincreasing list $q=(q_1,\dots,q_N)$ with $\sum_i q_i=M$, set
+\[
+ G(s)=\sum_i(q_i-s)_+=\max_{k\ge0}\left(\sum_{i=1}^k q_i-ks\right),
+\]
+where $(x)_+=\max(x,0)$. Whenever $s$ row and column vertices leave $D$ cells uncovered, admissibility gives $\sum_{i=1}^k q_i\le h(k)\le ks+D$ for all $k\ge0$, whence
+\begin{equation}\label{cover}
+ G(s)\le D.
+\end{equation}
+Notice that \eqref{cover} holds for arbitrary covers, even when the selected rows and columns intersect; we apply it repeatedly to unions of whole row and column groups.
+
+Grouping rows of equal length and columns of equal height partitions a Ferrers diagram into complete rectangular blocks. A system of \emph{quotas} assigns a nonnegative integer $n_{c,B}$ to each pair of color $c$ and occupied block $B$ such that $\sum_c n_{c,B}=|B|$ for every block $B$, and for every color $c$ its quota sum over each row group or column group is at most the size of that group.
+
 \begin{lemma}\label{detach}
-Such quotas can be realized by a proper coloring of the individual cells.
+Every system of block quotas is realized by a proper coloring of the individual cells.
 \end{lemma}
 \begin{proof}
-In a row group of size $r$, give each occurrence a ticket marked with its color and destination column group. For a destination of size $s$ there are $rs$ tickets. Divide them into $s$ piles of size $r$. Join each ticket's color to its pile by an edge. This bipartite multigraph has maximum degree $r$, and a proper $r$-edge-coloring assigns the physical rows. Each row receives one ticket from each pile, with distinct original colors. Within a column group of size $s$, now join physical rows to the original colors on their tickets. Each incident physical row has degree $s$; each original color has degree at most $s$. A proper $s$-edge-coloring assigns physical columns. Each adjacent row and column meet exactly once.
+Fix a row group of size $r$ and give each color $c$ a number of tickets for destination column group $S$ equal to its quota in that block. For a destination column group of size $s$, there are $rs$ tickets in total; partition them arbitrarily into $s$ piles of size $r$. Form the bipartite multigraph between colors and piles in this row group with one edge per ticket. Every pile has degree $r$, and every color has degree at most $r$ by the row-group capacity bound. By K\H{o}nig's edge-coloring theorem, a proper $r$-edge-coloring assigns the $r$ physical rows of the group to the tickets. Each physical row receives one ticket from every pile (hence $s$ tickets destined for $S$), and each color receives distinct physical rows.
+
+Now fix a column group of size $s$ and join each incident physical row to the colors on its $s$ tickets destined for this group. Because each color appeared at most once per physical row in the first step, this bipartite graph is simple; each incident physical row has degree $s$, and each color has degree at most $s$ by the column-group capacity bound. A proper $s$-edge-coloring assigns the $s$ physical columns of the group so that every cell receives one color and no color repeats in any row or column.
 \end{proof}
-This use of edge detachment is related to the outline allocations in \cite{akw}. Our task is to find quotas with specified global color frequencies.
 
-\section{An integral flow for six rectangles}
-Let the row groups have sizes $a,b,c$ and the column groups widths $u,v,w$, ordered by decreasing neighborhoods. Set
-\[
- W=u+v+w,\qquad H=a+b+c,\qquad m=\min(b,v).
-\]
-Transposition permits $W\ge H$. From now on use precisely $W$ labels. For the dominant type we have $a\le q_i\le\min(H,a+u+m)$. Indeed $W-1$ matchings miss at least one cell in each top row, and the top rows, left columns and the smaller side of the middle block cover the diagram. These bounds also hold for every admissible $W$-part list of the full area.
+Edge detachment in this form parallels the outline-allocation method of \cite{akw}. It reduces Theorem~\ref{main} to constructing integral block quotas for the desired frequency sequence.
 
-For one color of size $q$, let $z$ count its top-left cells, $t$ its cells outside the left column group, and $y$ its left-column cells below the top rows. Then $z+t+y=q$. Let $x$ count its top-right cells and $j$ its bottom-left cells. Every top row contains the color, so the six block counts must be
+\section{An integral flow for six rectangles}\label{sec:flow}
+Suppose a diagram $\lambda$ has three distinct positive row lengths. Let its row-group sizes be $a,b,c>0$ and its column-group widths be $u,v,w>0$, ordered by decreasing neighborhoods so that the row lengths are $W=u+v+w$, $u+v$, and $u$, and the total height is $H=a+b+c$. Transposing if necessary, assume $W\ge H$, and fix $W$ available colors. Set $m=\min(b,v)$.
+
+For any admissible $W$-part partition $q=(q_1,\dots,q_W)$ of $M=|\lambda|$, we have
+\begin{equation}\label{qbounds}
+ a\le q_i\le \min(H,a+u+m)\qquad (1\le i\le W).
+\end{equation}
+Indeed, $W-1$ matchings miss at least one cell in each of the $a$ full-width rows, so $h(W-1)\le M-a$, giving $q_W=M-\sum_{i=1}^{W-1}q_i\ge M-h(W-1)\ge a$; on the other hand, $q_1\le h(1)\le \min(H,a+u+m)$ since all $H$ rows cover the board, as do the $a$ top rows, $u$ left columns, and the smaller side of size $m$ of the middle block.
+
+Since there are $W$ colors and each of the $a$ top rows has length $W$, every color must occur once in every top row, so its occurrences in the top row group total $a$. For a single color of frequency $q$, let $z$ count its occurrences in the top-left ($a\times u$) block, $t$ its occurrences outside the left column group, and $y$ its occurrences in the left column group below the top rows; thus $z+t+y=q$. Let $x$ count its top-right cells and $j$ its bottom-left cells. Because the top-row sum is $a$, the six block counts in the $3\times 3$ staircase must be
 \[
  \begin{matrix}
  z & a-z-x & x\\
  y-j & q-a-y\\
  j
- \end{matrix}.
+ \end{matrix},
 \]
-The middle column and middle row capacities require
+as illustrated in Figure~\ref{fig:overview}(a). Nonnegativity of all six entries together with the middle-column capacity $v$ and middle-row capacity $b$ requires
 \begin{equation}\label{xy}
   (t-v)_+\le x\le\min(w,a-z),\qquad
   (q-a-b)_+\le j\le\min(c,y).
 \end{equation}
-The global target sums of $x$ and $j$ are $aw$ and $cu$, respectively. Conditional on $(z,t,y)$ these intervals can be filled separately.
+Across all $W$ colors, the global targets for $x$ and $j$ are $aw$ and $cu$, respectively. Conditional on $(z_i,t_i,y_i)$ for $1\le i\le W$, $x_i$ and $j_i$ can be chosen independently inside the intervals \eqref{xy}.
 
-The following table specifies the requirements for each of the three supplies. In a row of the table the loads $r_i$ must satisfy $\sum r_i=S$, $\ell_i\le r_i\le h_i$, and $\sum(r_i-p)_+\le K$.
-\begin{center}
-\begin{tabular}{@{}c c c c c c@{}}\toprule
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Latex,font=\small]
+% Panel (a): Three-length six-block staircase and hub-gate gadget
+\begin{scope}[xshift=-0.1cm]
+  % Six rectangles (x in 0.9..5.3, y in 2.9..5.9)
+  \fill[blue!10]   (0.9,4.8) rectangle (2.5,5.9);
+  \fill[orange!12] (2.5,4.8) rectangle (4.0,5.9);
+  \fill[orange!12] (4.0,4.8) rectangle (5.3,5.9);
+  \fill[teal!10]   (0.9,3.8) rectangle (2.5,4.8);
+  \fill[orange!12] (2.5,3.8) rectangle (4.0,4.8);
+  \fill[teal!10]   (0.9,2.9) rectangle (2.5,3.8);
+
+  \draw[thick] (0.9,2.9) -- (0.9,5.9) -- (5.3,5.9) -- (5.3,4.8) -- (4.0,4.8) -- (4.0,3.8) -- (2.5,3.8) -- (2.5,2.9) -- cycle;
+  \draw (2.5,3.8) -- (2.5,5.9) (4.0,4.8) -- (4.0,5.9) (0.9,4.8) -- (4.0,4.8) (0.9,3.8) -- (2.5,3.8);
+
+  % Block entries
+  \node at (1.7,5.35) {$z$};
+  \node at (3.25,5.35) {$a{-}z{-}x$};
+  \node at (4.65,5.35) {$x$};
+  \node at (1.7,4.3) {$y{-}j$};
+  \node at (3.25,4.3) {$q{-}a{-}y$};
+  \node at (1.7,3.35) {$j$};
+
+  % Dimensions
+  \node at (1.7,6.12) {$u$};
+  \node at (3.25,6.12) {$v$};
+  \node at (4.65,6.12) {$w$};
+  \node at (0.65,5.35) {$a$};
+  \node at (0.65,4.3) {$b$};
+  \node at (0.65,3.35) {$c$};
+
+  % Compact legend in open lower-right area
+  \begin{scope}[font=\scriptsize]
+    \fill[blue!10,draw=black!40]   (4.15,4.15) rectangle (4.38,4.38);
+    \node[right] at (4.42,4.26) {$Z$: $z$ (sum $au$)};
+    \fill[orange!12,draw=black!40] (4.15,3.70) rectangle (4.38,3.93);
+    \node[right] at (4.42,3.81) {$T$: $t$ (sum $a(v{+}w){+}bv$)};
+    \fill[teal!10,draw=black!40]   (4.15,3.25) rectangle (4.38,3.48);
+    \node[right] at (4.42,3.36) {$V$: $y$ (sum $(b{+}c)u$)};
+  \end{scope}
+
+  % Hub-gate gadget below (y in 0.4..2.3)
+  \node[circle,draw,inner sep=1.5pt] (s) at (0.35,1.05) {$s$};
+  \node[rectangle,draw,rounded corners=2pt,inner sep=2.5pt,font=\footnotesize] (hub) at (1.65,1.05) {hub};
+  \node[rectangle,draw,rounded corners=2pt,inner sep=2.5pt,font=\footnotesize] (gate) at (3.25,2.05) {gate};
+  \node[circle,draw,inner sep=1.2pt,font=\footnotesize] (col) at (4.75,1.05) {$i$};
+  \node[circle,draw,inner sep=1.5pt] (tsink) at (6.35,1.05) {$t$};
+
+  \draw[->] (s) -- node[above,font=\scriptsize] {$P$} (hub);
+  \draw[->] (hub) -- node[above left,inner sep=1.5pt,font=\scriptsize] {$O$} (gate);
+  \draw[->] (hub) -- node[below,font=\scriptsize] {$n_i$} (col);
+  \draw[->] (gate) -- node[above right,inner sep=1.5pt,font=\scriptsize] {$h_i{-}\ell_i{-}n_i$} (col);
+  \draw[->] (col) -- node[below,font=\scriptsize] {$q_i{-}\!\sum\!\ell$} (tsink);
+
+  \node[font=\footnotesize] at (3.4,0.2) {(a) Three-length blocks ($W\ge H$) and hub--gate routing};
+\end{scope}
+
+% Panel (b): Four-length strip deletion and two-prefix test
+\begin{scope}[xshift=7.45cm]
+  % Deleted strip u (full height H)
+  \fill[violet!14] (0.85,1.8) rectangle (2.05,5.9);
+  % Core B (3 positive lengths)
+  \fill[gray!8]    (2.05,2.8) rectangle (3.2,5.9);
+  \fill[gray!8]    (3.2,3.8) rectangle (4.25,5.9);
+  \fill[gray!8]    (4.25,4.8) rectangle (5.2,5.9);
+
+  % Empty d rows in B
+  \draw[dashed,gray!80] (2.05,1.8) -- (5.2,1.8) -- (5.2,2.8);
+
+  % Outer staircase outline
+  \draw[thick] (0.85,1.8) -- (0.85,5.9) -- (5.2,5.9) -- (5.2,4.8) -- (4.25,4.8) -- (4.25,3.8) -- (3.2,3.8) -- (3.2,2.8) -- (2.05,2.8) -- (2.05,1.8) -- cycle;
+  % Internal grid lines
+  \draw (2.05,2.8) -- (2.05,5.9);
+  \draw[very thick,violet!70!black] (2.05,1.8) -- (2.05,5.9);
+  \draw (3.2,3.8) -- (3.2,5.9) (4.25,4.8) -- (4.25,5.9);
+  \draw (0.85,4.8) -- (4.25,4.8) (0.85,3.8) -- (3.2,3.8) (0.85,2.8) -- (2.05,2.8);
+
+  % Column and row labels
+  \node at (1.45,6.12) {$u$};
+  \node at (2.62,6.12) {$v$};
+  \node at (3.72,6.12) {$w$};
+  \node at (4.72,6.12) {$x$};
+  \node at (0.62,5.35) {$a$};
+  \node at (0.62,4.3) {$b$};
+  \node at (0.62,3.3) {$c$};
+  \node at (0.62,2.3) {$d$};
+
+  % Strip & Core labels
+  \node[rotate=90,font=\footnotesize,violet!70!black] at (1.45,3.85) {deleted strip};
+  \node[font=\footnotesize,fill=gray!8,inner sep=1.5pt] at (3.7,5.35) {core $B$};
+  \node[font=\scriptsize,gray!90!black] at (3.62,2.3) {$d$ empty rows in $B$};
+
+  % Prefix cuts
+  \draw[densely dashed,red!70!black] (0.8,4.8) -- (5.5,4.8) node[right,font=\scriptsize] {$[a]$};
+  \draw[densely dashed,red!70!black] (0.8,3.8) -- (5.5,3.8) node[right,font=\scriptsize] {$[a{+}b]$};
+  \draw[densely dotted,black!70]     (0.8,2.8) -- (5.5,2.8) node[right,font=\scriptsize] {$[H{-}d]$};
+
+  % Pipeline note
+  \node[font=\footnotesize,align=center] at (3.35,0.98)
+    {core $T$ of $B$ $\xrightarrow{\text{greedy order + }u\text{-batches}}$ provisional\\
+     $\xrightarrow{\text{deferred acceptance}}$ proper $D$};
+
+  \node[font=\footnotesize] at (3.35,0.2) {(b) Four-length column deletion ($H\ge W$)};
+\end{scope}
+\end{tikzpicture}
+\caption{(a)~Six-block parameterization for three row lengths and the hub--gate network gadget for one supply. (b)~Deletion of the $u$ full-height columns in a four-length diagram, critical prefixes $[a],[a{+}b]$, and two-stage restoration.}\label{fig:overview}
+\end{figure}
+
+For each supply $Z,T,V$, Table~\ref{tab:supplies} lists its global total $S$, per-color bounds $\ell_i\le r_i\le h_i$, threshold $p$, and excess allowance $K$ for $\sum_{i=1}^W (r_i-p)_+\le K$.
+
+\begin{table}[ht]
+\centering
+\caption{Supply parameters for the six-rectangle integral flow.}\label{tab:supplies}
+\begin{tabular}{@{}cccccc@{}}\toprule
 Supply & $S$ & $\ell_i$ & $h_i$ & $p$ & $K$\\\midrule
 $Z$ & $au$ & $0$ & $a$ & $a-w$ & $w(W-a)$\\
 $T$ & $a(v+w)+bv$ & $(q_i-u)_+$ & $v+w$ & $v$ & $aw$\\
 $V$ & $(b+c)u$ & $(q_i-a-m)_+$ & $q_i-a$ & $c$ & $bu$\\\bottomrule
 \end{tabular}
-\end{center}
-If $a<w$, use $p=0$, $K=au$ for $Z$. The original bound is automatic on vectors of sum $au$. The lower sum for $j$ in \eqref{xy} is $G(a+b)\le cu$. The upper sums in \eqref{xy} are large enough exactly when the indicated $Z,V$ excess bounds hold. For example $\sum\min(c,y_i)=(b+c)u-\sum(y_i-c)_+$. The lower sum for $x$ is the $T$ excess. Each individual interval is nonempty: $t-v\le w$ and $t-v\le a-z$ follow from $t\le v+w$ and $q-a-y\le v$. The inequalities for $j$ follow from $q\le H$ and $q-a-y\le b$. Summing the six resulting counts recovers each block's area. Conversely a proper coloring gives all these constraints by counting.
+\end{table}
 
-\subsection{The network and its cuts}
-For each supply preassign $\ell_i$ to color $i$. Its residual supply and total excess capacity are
-\[
- P=S-\sum_i\ell_i,\qquad O=K-\sum_i(\ell_i-p)_+.
-\]
-Its direct arc to color $i$ has capacity $n_i=\min(h_i,p)-\min(\ell_i,p)$. A second route passes through a gate of capacity $O$ and has individual capacity $h_i-\ell_i-n_i$. The arc from color $i$ to the sink carries its residual demand $q_i-\sum\ell_i$. Any feasible loads can be routed by using their direct capacity first. A saturating integral flow gives integral loads within all three excess bounds. All residual capacities are nonnegative by \eqref{cover} at $u,a+m,u+v,a+m+c$, and the residual demands are nonnegative since $q_i\le a+u+m$.
+When $a<w$, replace $(p,K)$ for supply $Z$ by $(0,au)$; the original excess inequality $\sum_i(z_i-(a-w))_+\le w(W-a)$ then reduces on vectors summing to $au$ to $au+W(w-a)\le w(W-a)$, i.e., $au\le a(u+v)$, which holds automatically.
 
-For each supply the three relevant cut placements are denoted $A,P,B$. They put the supply and gate on the sink side, put just the supply on the source side, or put both on the source side. Putting the gate alone on the source side cannot decrease the first cut. For a fixed subset $I$ of colors on the sink side the contribution of a supply is the smallest of
+Let us verify equivalence between feasible supply loads $(z_i,t_i,y_i)$ and proper block quotas. First, every proper coloring yields valid loads by counting, and the inequalities in \eqref{xy} hold. Conversely, given integral loads $(z_i,t_i,y_i)$ satisfying Table~\ref{tab:supplies} and $z_i+t_i+y_i=q_i$, each interval in \eqref{xy} is nonempty: $t_i-v\le w$ follows from $t_i\le v+w$, and $t_i-v\le a-z_i$ from $q_i-a-y_i\le m\le v$; similarly $q_i-a-b\le c$ from $q_i\le H$, and $q_i-a-b\le y_i$ from $q_i-a-y_i\le m\le b$. For the global targets $aw$ and $cu$, the lower sum for $x$ in \eqref{xy} is the $T$-excess bound $\sum_i(t_i-v)_+\le aw$, while the upper sum satisfies $\sum_i\min(w,a-z_i)=Ww-\sum_i(z_i-(a-w))_+\ge aw$ by the $Z$-excess bound. The lower sum for $j$ is $G(a+b)\le cu$ by \eqref{cover} (covering the $a$ top and $b$ middle rows), and the upper sum is $\sum_i\min(c,y_i)=(b+c)u-\sum_i(y_i-c)_+\ge cu$ by the $V$-excess bound. Thus $x_i$ and $j_i$ can be chosen integrally in \eqref{xy} to meet their targets. The resulting six block counts are nonnegative integers, satisfy all row- and column-group capacity bounds (left load $z_i+y_i=q_i-t_i\le u$, middle-column load $t_i-x_i\le v$, middle-row load $q_i-a-j_i\le b$, and $x_i\le w$, $j_i\le c$), and sum over $i$ to the exact areas of the six blocks.
+
+\subsection{The hub--gate network and its cuts}
+Preassign $\ell_{ji}$ to color $i$ from supply $j\in\{Z,T,V\}$, leaving residual supply and excess capacity
 \[
- P,\qquad O+\sum_{i\in I} n_i,\qquad \sum_{i\in I}(h_i-\ell_i).
+ P_j=S_j-\sum_{i=1}^W\ell_{ji},\qquad O_j=K_j-\sum_{i=1}^W(\ell_{ji}-p_j)_+.
 \]
-After adding in the lower bounds, define
+As in Figure~\ref{fig:overview}(a), route supply $j$ to color $i$ along a direct arc of capacity $n_{ji}=\min(h_{ji},p_j)-\min(\ell_{ji},p_j)$ and through a gate node of capacity $O_j$ via an arc of capacity $h_{ji}-\ell_{ji}-n_{ji}$. Color $i$ sends its residual demand $q_i-\sum_j\ell_{ji}$ to the sink $t$.
+
+Let us verify that all network capacities and residual demands are nonnegative. For each supply, $\ell_{ji}\le h_{ji}$ holds because $0\le a$, $(q_i-u)_+\le v+w$ (as $q_i\le H\le W$), and $(q_i-a-m)_+\le q_i-a$ (as $q_i\ge a$ and $m\ge0$); hence $n_{ji}\ge0$ and $h_{ji}-\ell_{ji}-n_{ji}=(h_{ji}-p_j)_+-(\ell_{ji}-p_j)_+\ge0$. By \eqref{cover} applied to the vertex covers of sizes $u$, $a+m$, $u+v$, and $a+m+c$, we have $P_T\ge0$, $P_V\ge0$, $O_T\ge0$, and $O_V\ge0$ (for $a+m+c$, covering $a$ top rows, $c$ bottom rows, and the middle group of size $m$ leaves $0$ or $bu$ cells). Clearly $P_Z=au\ge0$ and $O_Z=K_Z\ge0$ (since $W>a$). Finally, $q_i\le a+u+m$ implies $\sum_j\ell_{ji}=(q_i-u)_++(q_i-a-m)_+\le q_i$, so all residual demands are nonnegative and sum to $\sum_j P_j$.
+
+Any feasible load vector routes directly up to $n_{ji}$ and sends excess through the gate; conversely, an integral flow saturating all sink arcs recovers integral loads meeting all bounds and excess budgets. To apply max-flow min-cut, consider an $s$--$t$ cut with color subset $I\subseteq\{1,\dots,W\}$ on the sink side. For supply $j$, the three effective placements are:
+\begin{itemize}
+\item[$A$:] both supply $j$ and its gate on the sink side, contributing $P_j$;
+\item[$P$:] supply $j$ on the source side and its gate on the sink side, contributing $O_j+\sum_{i\in I}n_{ji}$;
+\item[$B$:] both supply $j$ and its gate on the source side, contributing $\sum_{i\in I}(h_{ji}-\ell_{ji})$.
+\end{itemize}
+(Putting supply $j$ on the sink side and its gate on the source side cuts $P_j$ plus gate-to-$I$ arcs, so it never improves on $A$.) Adding the sink-cut term $\sum_{i\notin I}(q_i-\sum_j\ell_{ji})$, the cut condition against total residual demand $\sum_i(q_i-\sum_j\ell_{ji})$ becomes
 \[
- D(q)=\sum_{A}\ell+\sum_{P}(\ell-p)_+,\qquad
- C(q)=\sum_B h+\sum_P\min(h,p).
+ \sum_{i\in I}\Bigl(q_i-\sum_j\ell_{ji}-\sum_{j\in P}n_{ji}-\sum_{j\in B}(h_{ji}-\ell_{ji})\Bigr)
+ \le \sum_{j\in A}P_j+\sum_{j\in P}O_j.
 \]
-For fixed placements the most restrictive subset selects the larger local loss for each color independently. Equivalently, the full list of cut inequalities is
+Using $\min(\ell,p)+(\ell-p)_+=\ell$, substituting the formulas for $P_j$ and $O_j$ and moving $\sum_{i=1}^W D(q_i)$ to the left, where
+\[
+ D(q)=\sum_{j\in A}\ell_j+\sum_{j\in P}(\ell_j-p_j)_+,\qquad
+ C(q)=\sum_{j\in B}h_j+\sum_{j\in P}\min(h_j,p_j),
+\]
+yields $\sum_{i\in I}(q_i-C(q_i))+\sum_{i\notin I}D(q_i)\le \sum_{j\in A}S_j+\sum_{j\in P}K_j$. Maximizing over $I$ independently at each coordinate $i$, the $27$ min-cut inequalities take the form
 \begin{equation}\label{cut}
- \sum_i \max\{D(q_i),q_i-C(q_i)\}
-   \ \le\ \sum_A S+\sum_P K
+ \sum_{i=1}^W \max\{D(q_i),\,q_i-C(q_i)\}\ \le\ \sum_{j\in A}S_j+\sum_{j\in P}K_j
 \end{equation}
-for the $3^3$ choices of placements. For instance, this follows by comparing the residual demand in $I$ with the three chosen supply contributions, then maximizing the sum of the positive local surpluses over $I$. We verify \eqref{cut} in the next section. It follows by integral maximum flow and Lemma~\ref{detach} that the desired tableau exists.
-\section{Row and column covers for the 27 cuts}\label{sec:cuts}
-We give the computations since this is where simultaneous optimality enters. Use $A,P,B$ in the order $Z,T,V$. Let $z_*=0,\max(0,a-w),a$ be the local capacity contributed by the choice for $Z$, and put $k=a-z_*$. In this section $k$ is a number of top rows, rather than a prefix length. When $Z=P$ and $a<w$, this choice is exactly $Z=A$ under normalization. For all other choices the budget of $Z$ is $au,Wk-aw,0$ for $A,P,B$. Introduce the corresponding number $R=0,av,a(v+w)$.
+over all $3^3$ choices $(Z,T,V)\in\{A,P,B\}^3$. Once \eqref{cut} is established in Section~\ref{sec:cuts}, integral max-flow and Lemma~\ref{detach} produce the required coloring.
 
-The following covers will be used more than once:
+\section{Row and column covers for the 27 cuts}\label{sec:cuts}
+Write each placement triple in the order $(Z,T,V)\in\{A,P,B\}^3$. Note that when $Z=P$ and $a<w$, normalizing $(p,K)$ to $(0,au)$ makes the $Z=P$ summands and budget in \eqref{cut} identical to those for $Z=A$. Excluding $(P,*,*)$ when $a<w$, define for $Z=A,P,B$ respectively:
+\[
+ z_*=0,\ a-w,\ a,\qquad k=a-z_*=a,\ w,\ 0,\qquad R=0,\ av,\ a(v+w).
+\]
+Then the budget contributed by $Z$ is $au$, $Wk-aw$, or $0$ for $Z=A,P,B$.
+
+Applying \eqref{cover} to explicit combinations of whole row and column groups yields nine recurring bounds:
 \begin{align}
  G(a+u)&\le bv, &G(u)&\le a(v+w)+bv, &G(u+v)&\le aw,\nonumber\\
  G(a+c)&\le b(u+v), &G(a+m)&\le (b+c)u, &G(a+m+c)&\le bu,\label{basic}\\
  G(u+m)&\le a(v+w), &G(u+k)&\le bv+R, &G(u+m+k)&\le R.\nonumber
 \end{align}
-For the middle parameter $m$, cover the middle rows if $m=b$ and the middle columns if $m=v$. For $G(u+k)$ use the left columns and, according to the $Z$ choice, all top rows, all right columns ($k=w$), or no further vertices. Adding the chosen middle group gives the last bound. In that last bound all cells are covered when the added groups include the top rows and left columns and the smaller middle group. In the case $Z=P$, the residual is also zero when $m=v$, since the three column groups then cover the board. These descriptions, together with the capacity of all $H$ rows, give the inequalities even at ties.
+For $m=\min(b,v)$, cover the middle rows if $m=b$ and the middle columns if $m=v$; when $m=b$, covering $a+m+c=H$ rows leaves zero uncovered cells. For $G(u+k)$, cover the $u$ left columns together with all $a$ top rows ($Z=A$, $k=a$), all $w$ right columns ($Z=P$, $k=w\le a$), or nothing else ($Z=B$, $k=0$). Adjoining the $m$-group gives $G(u+m+k)\le R$, where the residual is zero when $k=a$ or $m=v$.
 
-We use one elementary bound on a maximum of affine functions. For $e\ge0$ and $s\le\min(t,r)$,
+We also use one elementary bound for two-hinge losses: for $e\ge0$ and $s\le\min(t,r)$,
 \begin{equation}\label{hinge}
- \max(e,q-s,2q-t-r)
- \le e+(q-s-e)_++(q-t-r+s)_+.
+ \max(e,\,q-s,\,2q-t-r)\ \le\ e+(q-s-e)_++(q-t-r+s)_+,
 \end{equation}
-The right side bounds each of the three terms. For two ordinary positive parts one may expand their sum as the maximum of $0$, their two arguments, and the sum of their arguments. This explains the slopes used below.
+which holds termwise. When $e=0$, expanding $(q-t)_++(q-r)_+$ gives $\max(0,q-t,q-r,2q-t-r)$.
 
-\subsection{The third supply is full}
-If $T$ and $V$ both have mode $B$, the local loss in \eqref{cut} is constant, since the $q$ from $q-C(q)$ cancels its contribution from $V$. Any proper $W$-edge-coloring of the board supplies feasible loads for its own frequencies; the constant-loss cut has the same two sides for that profile as for $q$.
+\subsection{The third supply is full (\texorpdfstring{$V=B$}{V=B})}
+If $T=V=B$, then $D(q)=0$ and $q-C(q)=a-v-w-z_*$ is constant. By K\H{o}nig's edge-coloring theorem ($W\ge H$), the diagram admits a proper $W$-coloring; its frequency vector gives feasible loads for its own profile, so it satisfies \eqref{cut} with the same constant left- and right-hand sides as $q$.
 
-Otherwise put $t_0=0$ for $T=A$ and $t_0=v$ for $T=P$. The local loss is $e+(q-u-t_0-e)_+$, where $e=(k-t_0)_+$. When $T=A$, subtract $We$ from the budget. The remainder is $bv+R$ and the bound is $G(u+k)$, covered by \eqref{basic}. When $T=P$, the cases for $Z$ are as follows.
+Otherwise put $t_0=0$ for $T=A$ and $t_0=v$ for $T=P$, and set $e=(k-t_0)_+$. Since $D(q)=(q-u-t_0)_+$ and $q-C(q)=k-t_0$, the local loss is $e+(q-u-t_0-e)_+$. When $T=A$, subtracting $We$ leaves budget $bv+R$ for $G(u+k)$, covered by \eqref{basic}. When $T=P$:
 \begin{itemize}
-\item For $Z=A$ and $a>v$ the remainder is $v(W-a)\ge bv$ and the argument is $u+a$. For $a\le v$ use $G(u+v)\le aw$.
-\item For $Z=P$ the remainder is $W\min(k,v)$. For $k>v$ use $G(u+k)\le(a+b)v$. For $k\le v$ use $G(u+v)\le aw\le Wk$.
-\item For $Z=B$ the required bound is $G(u+v)\le aw$.
+\item If $Z=A$ and $a>v$, the remaining budget after $We=W(a-v)$ is $v(W-a)\ge bv$ (as $W\ge H>a+b$) and the argument is $u+a$. If $a\le v$, $e=0$ and $G(u+v)\le aw\le aw+au$.
+\item If $Z=P$ ($w=k\le a$), the budget after $We$ is $W\min(k,v)$. For $k>v$, $G(u+k)\le (a+b)v\le Wv$; for $k\le v$, $G(u+v)\le aw\le Wk$.
+\item If $Z=B$, $e=0$ and $G(u+v)\le aw$.
 \end{itemize}
 
-\subsection{The second supply is full}
-It remains here to consider $V=A,P$. Set $n=v+w$ and $j=z_*+n$. When $V=A$ the loss is $(q-\min(a+m,j))_+$. Use $G(a+m)\le(b+c)u$. For $G(j)$, cover the nonleft columns if $Z=A$, adding the top rows if $Z=B$. If $Z=P$ with $w\le a$ then $j=a+v$; the top rows and middle columns leave $(b+c)u$ cells. The available budgets for these three choices include the displayed residuals.
+\subsection{The second supply is full (\texorpdfstring{$T=B$, $V\in\{A,P\}$}{T=B, V in {A,P}})}
+Set $n=v+w$ and $j=z_*+n$. When $V=A$, the loss is $\max\{(q-a-m)_+,q-j\}=(q-\min(a+m,j))_+$. Since $\min(a+m,j)$ is constant across $i$, it suffices to bound both $G(a+m)$ and $G(j)$. By \eqref{basic}, $G(a+m)\le (b+c)u$. For $G(j)$, cover the $n$ nonleft columns ($Z=A$, leaving $Hu$), also the $a$ top rows ($Z=B$, leaving $(b+c)u$), or the $a$ top rows and $v$ middle columns ($Z=P$ with $w\le a$, where $j=a+v$, again leaving $(b+c)u$). Each uncovered area fits the budget $(b+c)u+\mathrm{budget}(Z)$.
 
-When $V=P$ put $e=(a-j)_+$. The loss is $e+(q-\min(a+m+c,j+c)-e)_+$. If $e=0$, use $G(a+m+c)\le bu$, or add the bottom $c$ rows to the cover just used for $G(j)$, removing $cu$ further cells. If $e>0$, only $Z=A$ is possible. The argument becomes $a+c$ and the remaining budget is $(a+b)u-W(a-n)$. It is at least $b(u+v)$, since $n(W-a)\ge bv$.
+When $V=P$, set $e=(a-j)_+$; then $\max\{(q-a-m-c)_+,a-j,q-j-c\}=e+(q-\min(a+m+c,j+c)-e)_+$. If $e=0$, use $G(a+m+c)\le bu$ or add the $c$ bottom rows to the cover just constructed for $G(j)$, removing the $cu$ bottom-left cells. If $e>0$, then $j<a$, forcing $Z=A$ ($j=n$). Since $n<a\le a+m$, the argument becomes $n+c+e=a+c$ and the remaining budget is $(a+b)u-W(a-n)\ge b(u+v)$, because $n(W-a)\ge bv$. Thus $G(a+c)\le b(u+v)$ completes the case.
 
-\subsection{The third supply is outside and the second is outside or clipped}
-Put $t_0=0$ or $v$ according to the second mode. The local loss is
+\subsection{The third supply is outside and the second is outside or clipped (\texorpdfstring{$V=A$, $T\in\{A,P\}$}{V=A, T in {A,P}})}
+Put $t_0=0$ ($T=A$) or $t_0=v$ ($T=P$). The local loss is
 \[
- \max\{(q-u-t_0)_++(q-a-m)_+,\ q-z_*-t_0\}.
+ \max\bigl\{(q-u-t_0)_++(q-a-m)_+,\ q-z_*-t_0\bigr\}.
 \]
-If $z_*+t_0\ge\min(u+t_0,a+m)$, the sum of positive parts bounds the line. The two one-supply bounds in \eqref{basic} pay these terms. Otherwise apply \eqref{hinge} with $e=0$. The arguments needed for $G$ are $s_1=z_*+t_0$ and $s_2=u+m+k$.
+If $z_*+t_0\ge\min(u+t_0,a+m)$, the sum of positive parts dominates $q-z_*-t_0$, and \eqref{basic} pays $G(u+t_0)+G(a+m)$ directly from the $T$ and $V$ budgets. Otherwise $z_*+t_0<\min(u+t_0,a+m)$, and \eqref{hinge} with $e=0$ yields arguments $s_1=z_*+t_0$ and $s_2=u+m+k$:
 \begin{itemize}
-\item For $Z=A$, $G(s_2)=0$. If $T=A$, $G(0)=M$; if $T=P$ the middle columns leave $M-(a+b)v$ cells.
-\item For $Z=B$ the strict comparison forces $t_0=0$. The top rows leave $(b+c)u+bv$ cells, and $G(u+m)\le a(v+w)$.
-\item For $Z=P,T=A$, removing $z_*$ top rows gives $G(z_*)\le M-z_*W$. The budget leaves $av$ for $G(u+m+k)$, which suffices.
+\item For $Z=A$, $G(s_2)=0$; for $T=A$, $G(0)=M$, while for $T=P$, covering the $v$ middle columns leaves $M-(a+b)v$, matching the budget.
+\item For $Z=B$, $a+t_0<a+m\le a+v$ forces $t_0=0$. Covering the $a$ top rows gives $G(a)\le (b+c)u+bv$, and \eqref{basic} gives $G(u+m)\le a(v+w)$.
+\item For $Z=P$ and $T=A$, covering $z_*$ top rows gives $G(z_*)\le M-z_*W$, leaving budget $av$ for $G(u+m+k)\le av$.
 \end{itemize}
-For $Z=P,T=P$ the bound from $z_*$ top rows and the middle columns is $M-z_*W-(b+k)v$. This leaves $kv$ for $G(s_2)$. If $m=v$ or $k=a$, $G(s_2)=0$. In the remaining case $k=w<a$ and $m=b<v$. Write $d=v-b$. The strict comparison gives $0<d<w$. Then $s_2=W-d$ and the first $s_2$ columns leave $ad$ cells. If $v\ge w$, removing the first $s_1=a-w+v$ rows leaves
-\[
- cu+(w-d)(u+v).
-\]
-Adding $ad$ gives at most $(b+c)u+Ww$, since $d(a-u-v)\le w^2+bu$. If $v<w$, the first $s_1$ rows leave $(w-v)W+b(u+v)+cu$. The required inequality is now $a(v-b)+bv\le Wv$, which follows from $a+b\le W$.
+Finally, for $Z=P$ and $T=P$, covering $z_*$ top rows and $v$ middle columns gives $G(z_*+v)\le M-z_*W-(b+k)v$, leaving budget $kv$ for $G(s_2)$. If $m=v$ (so $s_2=W\ge H$) or $k=a$, then $G(s_2)=0$. Otherwise $k=w<a$ and $m=b<v$. Put $d=v-b>0$; the strict comparison $a-w+v<a+b$ gives $0<d<w$. Then $s_2=W-d$, and covering the first $W-d$ columns leaves $ad$ cells in the right block. If $v\ge w$, then $a\le s_1=a-w+v<a+b$; covering the first $s_1$ rows leaves $cu+(w-d)(u+v)$ cells. Adding $ad$ gives at most $(b+c)u+Ww$ since $a-u-v\le w-b-c<w$ implies $d(a-u-v)<w^2<w^2+bu$. If $v<w$, covering the first $s_1<a$ rows leaves $(w-v)W+b(u+v)+cu$, and adding $ad$ is at most $(b+c)u+Ww$ because $a(v-b)+bv\le (a+b)v\le Wv$.
 
-\subsection{The third supply is clipped}
-For $T=A$ the constant term is $k$, and $b(u+v)+R$ remains after paying $Wk$. The local loss is
+\subsection{The third supply is clipped (\texorpdfstring{$V=P$, $T\in\{A,P\}$}{V=P, T in {A,P}})}
+When $T=A$, since $q-a-m-c\le q-a+k-c$, the local loss simplifies to
 \[
  \max\{k,\ q-\min(u,a-k+c),\ 2q-u-a-m-c\}.
 \]
-Equation \eqref{hinge} gives arguments $\min(u+k,a+c)$ and $\max(a+m+c,u+m+k)$. If $u+k\le a+c$, use $G(u+k)\le bv+R$ and $G(a+m+c)\le bu$. Otherwise use $G(a+c)\le b(u+v)$ and $G(u+m+k)\le R$.
+Applying \eqref{hinge} with $e=k$ yields arguments $\min(u+k,a+c)$ and $\max(a+m+c,u+m+k)$, with remaining budget $b(u+v)+R$ after paying $Wk$. If $u+k\le a+c$, use $G(u+k)\le bv+R$ and $G(a+m+c)\le bu$; otherwise use $G(a+c)\le b(u+v)$ and $G(u+m+k)\le R$.
 
-Now take $T=P$. For $Z=B$, the extra line $q-a-v-c$ is bounded by $q-a-m-c$, so $G(u+v)$ and $G(a+m+c)$ suffice. For $Z=A$, the extra line is $q-v-c$ and the constant is $e=(a-v)_+$. If $a\le v$ and $v+c\ge\min(u+v,a+m+c)$, use the same two bounds. If $a\le v$ and the latter comparison is reversed, \eqref{hinge} gives arguments $v+c$ and $u+a+m$. The latter contributes zero; the middle columns and bottom rows leave $a(u+w)+bu$ cells. If $a>v$, the budget after $We$ is $bu+v(W-a)$. The arguments are $a+\min(u,c)$ and $\max(a+m+c,u+a+m)$. When $u\le c$ the two bounds are $bv$ and $bu$; when $u>c$ they are $b(u+v)$ and zero. Both fit since $b\le W-a$.
-
-Finally suppose all three gates are clipped, with $w\le a$. Set
+When $T=P$:
+\begin{itemize}
+\item If $Z=B$, then $q-a-v-c\le q-a-m-c$, so $G(u+v)+G(a+m+c)\le aw+bu$ suffices.
+\item If $Z=A$, the extra line is $q-v-c$ and the baseline is $e=(a-v)_+$. When $a\le v$ and $v+c\ge\min(u+v,a+m+c)$, again $G(u+v)+G(a+m+c)$ suffices; when $a\le v$ and $v+c<\min(u+v,a+m+c)$, \eqref{hinge} gives arguments $v+c$ and $u+a+m$. Here $G(u+a+m)=0$, and covering the $v$ middle columns and $c$ bottom rows gives $G(v+c)\le a(u+w)+bu$, matching the budget. When $a>v$, subtracting $We=W(a-v)$ leaves budget $bu+v(W-a)$, and \eqref{hinge} with $s=v+\min(u,c)$ gives arguments $a+\min(u,c)$ and $\max(a+m+c,u+a+m)$. Both $u\le c$ (bounds $bv,bu$) and $u>c$ (bounds $b(u+v),0$) fit since $b\le W-a$.
+\item If $Z=P$ (with $w\le a$), all three supplies are clipped. Set
 \[
- R_0=u+v,\quad E=a+c+m,\quad A_0=a+c+v-w,\quad
- d=(w-v)_+,\quad j_0=\min(w,v).
+ R_0=u+v,\quad E=a+c+m,\quad A_0=a+c+v-w,\quad d=(w-v)_+,\quad j_0=\min(w,v),
 \]
-The left side of \eqref{cut} sums $\max\{d,q-A_0,(q-R_0)_++(q-E)_+\}$, with budget $wW+bu$. If $b\le v$ then $E=H$. If $v\le b$, then $E=A_0+w$ and $q\le W=R_0+w$, so $2q-R_0-E\le q-A_0$ and $q-E\le q-A_0$. In both cases the local term becomes
-\[
- d+(q-\min(R_0+d,A_0+d))_+ .
-\]
-For $R_0+d$ cover the left and middle columns if $w\le v$, leaving $aw$, or the left and right columns otherwise, leaving $(a+b)v$. Each residual is at most $j_0W$. For $A_0+d=a+c+v-j_0$, take the top and bottom rows and $v-j_0$ middle columns. The residual $b(u+j_0)$ is at most $bu+j_0W$. This proves the last cut, including $v=w$.
+so $w-d=j_0$. The local loss is $\max\{d,\,q-A_0,\,(q-R_0)_++(q-E)_+\}$ against budget $wW+bu$. If $b\le v$, then $E=H$ and $(q-E)_+=0$; if $v\le b$, then $E=A_0+w$ and $q\le W=R_0+w$, so $2q-R_0-E\le q-A_0$ and $q-E<q-A_0$. In either case the summand reduces to $d+(q-\min(R_0+d,A_0+d))_+$. Subtracting $Wd$ leaves $j_0W+bu$. For $G(R_0+d)$, cover the left and middle columns if $w\le v$ (leaving $aw\le j_0W$), or the left and right columns if $w>v$ (leaving $(a+b)v\le j_0W$). For $G(A_0+d)=G(a+c+v-j_0)$, cover the $a$ top rows, $c$ bottom rows, and $v-j_0$ middle columns, leaving $b(u+j_0)\le bu+j_0W$. This completes the verification of all $27$ cuts.
+\end{itemize}
 
-\subsection{Passing to other types and to fewer lengths}
-All cuts hold, so an integral coloring realizes $\delta$. Any integer partition of $M$ dominated by $\delta$ can be reached by unit transfers from larger to smaller parts whose sizes differ by at least two, padding with zeros. On the union of these two matchings, some alternating path has one more edge of the larger color. Exchanging colors on it effects the transfer. This proves the prescribed-type assertion of Theorem~\ref{main}; see also \cite{ct}.
+\subsection{Admissible types and fewer row lengths}
+Since all $27$ cuts hold, a dominant coloring exists. Since $h(W)=M$, every admissible partition $p$ of $M$ has at most $W$ positive parts, and is obtained from $\delta$ by a sequence of unit transfers from a larger part to a part smaller by at least two (padding with zeros). In the bipartite union of the two corresponding matchings, some alternating path has one more edge of the larger color; swapping colors along it transfers one unit while keeping the coloring proper (see also \cite{ct}). Conversely, any proper coloring has an admissible frequency partition by definition of $h(k)$.
 
-For completeness the three-length result implies the two-length case. Adjoin to a two-length diagram of height $h$, width $w_0$ a row of a new length $L>w_0+h$. Any old partial coloring on at most $L$ labels extends by putting each label into one new cell. Indeed for $s\le h$ designated labels at most $w_0$ columns are forbidden to all of them, leaving at least $s$ positions; for $s>h$ none are forbidden to all. Hall's theorem applies. Hence the enlarged rank increases by exactly $\min(k,L)$ at every prefix. Removing the new row from a dominant coloring gives one on the original board. Rectangles have a cyclic coloring.
+For fewer than three distinct row lengths, a rectangle has a cyclic proper coloring, and a two-length diagram $\lambda$ of height $h$ and width $w_0$ reduces to the three-length case: adjoin a top row of length $L>w_0+h$ to form $\tilde\lambda$. Any proper coloring of $\lambda$ on at most $L$ colors extends to $\tilde\lambda$ by placing each of the $L$ colors once in the new row: for any $s$ colors, at most $w_0$ columns can be forbidden to all of them when $s\le h$ (leaving $L-w_0>h\ge s$ columns), and no column can be forbidden to all of them when $s>h$ (since each column has height at most $h$), so Hall's theorem applies. Hence $h_{\tilde\lambda}(k)=h_\lambda(k)+\min(k,L)$ for all $k$. Deleting the added row from a dominant coloring of $\tilde\lambda$ gives a dominant coloring of $\lambda$, and the transfer argument again yields all admissible partitions. This proves Theorem~\ref{main}.
 
 \section{Wide diagrams and forced row labels}\label{sec:wide}
-Write $\lambda'$ for the conjugate partition. The diagram is wide if every subpartition obtained by retaining a subset of rows dominates its conjugate. The identity $\delta=\lambda'$ on wide diagrams is Lemma~4 of \cite{cfgv}, which also proves the converse. The following short calculation makes the specialization of our theorem explicit.
+Write $\lambda'$ for the conjugate partition of $\lambda$. A diagram is \emph{wide} if every subpartition obtained by deleting a subset of rows dominates its conjugate. By Lemma~4 of \cite{cfgv}, a diagram is wide if and only if $\delta=\lambda'$. Theorem~\ref{main} therefore specializes to Theorem~3 of Allsop, Kotlar and Wanless \cite{akw}.
 
 \begin{cor}\label{wide}
-A wide diagram with three distinct row lengths has a Latin filling \textnormal{\cite[Theorem 3]{akw}}.
+Every wide Ferrers diagram with at most three distinct positive row lengths admits a Latin filling \textnormal{\cite[Theorem 3]{akw}}.
 \end{cor}
 \begin{proof}
-Set $L_k=\sum_i\min(k,\lambda_i)=\sum_{j\le k}\lambda'_j$. Row capacities give $h(k)\le L_k$. For a cut selecting $r$ rows and $s$ columns, let $\mu$ list the lengths of the remaining rows. With zero padding and wideness,
+Set $L_k=\sum_i\min(k,\lambda_i)=\sum_{j\le k}\lambda'_j$. Since each row $i$ contains at most $\min(k,\lambda_i)$ edges of $k$ matchings, $h(k)\le L_k$. Conversely, for any cut selecting $r$ rows and $s$ columns, let $\mu$ be the partition of remaining row lengths. Deleting $r$ rows reduces $\sum_i\min(k,\lambda_i)$ by at most $kr$, while wideness gives $\sum_{j\le k}\mu'_j\le \sum_{i\le k}\mu_i$, and removing at most $s$ columns from row $i$ leaves at least $(\mu_i-s)_+$ uncovered cells:
 \[
  L_k\le kr+\sum_{j\le k}\mu'_j
  \le kr+\sum_{i\le k}\mu_i
- \le k(r+s)+\sum_i(\mu_i-s)_+ .
+ \le k(r+s)+\sum_i(\mu_i-s)_+.
 \]
-The last sum is at most the area left uncovered by the cut. Taking the minimum over cuts gives $h(k)=L_k$. Thus our dominant coloring has frequencies $\lambda'_1,\lambda'_2,\ldots$. The first $k$ colors together occur in at most $\min(k,\lambda_i)$ cells of row $i$. Equality after summing over all rows forces equality in each one. Taking $k=\lambda_i$ shows that row $i$ contains exactly $1,\ldots,\lambda_i$, after labeling colors in decreasing frequency order.
+Minimizing over all cuts gives $h(k)=L_k$, so $\delta=\lambda'$. In a dominant coloring (with colors indexed in nonincreasing frequency order), the first $k$ colors occupy at most $\min(k,\lambda_i)$ cells in row $i$. Equality when summed over all $i$ forces equality in every row; setting $k=\lambda_i$ shows that row $i$ contains precisely the colors $1,\dots,\lambda_i$.
 \end{proof}
-Allsop, Kotlar and Wanless also prove an equivalence between allocations and Latin fillings for general diagrams \cite{akw}. The corollary above concerns their three-length existence theorem.
-\section{Magnification and a fourth row length}
-Replace each cell of a fixed diagram by a $t$ by $t$ square, writing $\lambda^{[t]}$ for the new shape. Define the continuous cut envelope at scale one by
+
+\section{Magnification and a four-length boundary reduction}\label{sec:scale}
+Given a template $\lambda$, write $\lambda^{[t]}$ for its $t$-fold magnification, obtained by replacing every cell by a $t\times t$ square. Define the continuous cut envelope
 \[
- F(x)=\min_{R,C}\bigl[x(|R|+|C|)+D(R,C)\bigr],\qquad x\ge0,
+ F(x)=\min_{R,C}\bigl[x(|R|+|C|)+D(R,C)\bigr],\qquad x\ge0.
 \]
-where $D(R,C)$ is the uncovered area. At a fixed number of covered rows and columns, taking the longest of each minimizes the residual. Within two groups of equal neighbors the cost is separately affine in the numbers chosen, so at least one corner of that rectangle minimizes it. Thus one need only use whole groups. At scale $t$ the exact integer rank is $t^2F(k/t)$. Every endpoint of a positive-slope segment of $F$ is rational.
+For fixed $|R|$ and $|C|$, choosing the longest rows and tallest columns minimizes $D(R,C)$; within equal-length row and equal-height column groups the cost is separately affine in the chosen counts, so the minimum is attained by unions of whole groups. Consequently, at scale $t$, the exact rank satisfies $h_{\lambda^{[t]}}(k)=t^2 F(k/t)$, and every breakpoint (endpoint of a positive-slope segment) of $F$ is rational.
 
 \begin{prop}\label{scales}
-For a three-length template let $L$ clear the denominators of these endpoints. Existence of a dominant coloring at scale $L$ is equivalent to existence at all positive integer scales.
+For a three-length template, let $L$ clear the denominators of the breakpoints of $F$. Existence of a dominant coloring at scale $L$ is equivalent to existence at every positive integer scale $t$.
 \end{prop}
 \begin{proof}
-The network of Section~3 also shows that real six-block quotas meeting all margins for an integral $W$-color profile imply the existence of integral quotas: use a fractional saturating flow to establish feasibility and take an integral maximum flow. The independent intervals \eqref{xy} have integral endpoints after this step.
-
-Suppose a dominant tableau exists at scale $L$. For a segment of length $d$ and slope $p$, average the quotas of its $Ld$ colors and divide by $L$. The resulting vector $v$ has total $p$ and obeys the original per-label group bounds. The sum of $dv$ over segments fills each original block to its area. View $v(x)$ as constant on each segment. At an arbitrary scale $t$ use the vector
-\[
- t^2\int_{(i-1)/t}^{i/t}v(x)\,dx
-\]
-for color $i$. Its total is the integer $t^2[F(i/t)-F((i-1)/t)]$; the capacities and areas scale correctly. Fractional feasibility gives an integral tableau. The converse takes $t=L$.
+In the network of Section~\ref{sec:flow}, feasibility of real six-block quotas for an integral $W$-color frequency profile implies integral quotas by integral max-flow and integrality of the endpoints in \eqref{xy}. Given a dominant coloring at scale $L$, on each segment $(l,r)$ of length $d=r-l$ and slope $p$ of $F$, average the block quotas of its $Ld$ colors (each of size $Lp$) and divide by $L$. This gives a real quota vector $v(x)$ constant on $(l,r)$ of sum $p$, obeying the original per-label group bounds, such that $\int_0^W v(x)\,dx$ equals the original block areas (setting $v(x)=0$ beyond the last positive-slope segment). At arbitrary scale $t$, assign color $i$ the real quota vector $t^2\int_{(i-1)/t}^{i/t}v(x)\,dx$, whose total is the integer $t^2[F(i/t)-F((i-1)/t)]$ and whose group loads and block sums match scale $t$. Network rounding produces an integral tableau.
 \end{proof}
 
-With four lengths the same rounding conclusion for arbitrary quotas is open here. Some magnification families nevertheless admit explicit integer certificates.
+With four distinct row lengths, fractional-to-integral rounding at fixed boundary quotas nevertheless leads to explicit all-dilation certificates. We begin with a concrete ray showing that deleting either the longest rows or the tallest columns can lose rank monotonicity.
+
 \begin{prop}\label{ray}
-Every positive integer magnification of $(7,6,6,6,4,2,2)$ has a dominant coloring. Restoring all its longest rows, or all its tallest columns, need not add the maximum possible number of cells at a given prefix.
+Every positive integer magnification of $(7,6,6,6,4,2,2)$ admits a dominant coloring. Restoring all its longest rows, or all its tallest columns, fails to add the maximum possible rank at a fixed prefix.
 \end{prop}
 \begin{proof}
-The row groups are $(1,3,1,2)$ and the column groups $(2,2,2,1)$. Taking the lower envelope of the 25 group-corner cuts gives slopes $(7,6,5,4,2)$ ending at $1,3,4,11/2,7$. At scale one the ranks are
-\[
- 0,\ 7,\ 13,\ 19,\ 24,\ 28,\ 31,\ 33.
-\]
-Deleting the first row leaves rank $12$ at $k=2$, whereas $13<12+2$. Deleting the first two columns leaves rank $17$ at $k=4$, whereas $24<17+8$. The identity for $F$ preserves these comparisons at $2t$ and $4t$.
+Here the row-group sizes are $(1,3,1,2)$ and the column-group widths are $(2,2,2,1)$. Minimizing over the $25$ whole-group cuts yields $F$ with slopes $(7,6,5,4,2)$ on intervals ending at $1,3,4,11/2,7$, and scale-one ranks $(0,7,13,19,24,28,31,33)$. Deleting the top row leaves $(6,6,6,4,2,2)$ with $h(2)=12$ whereas $13<12+2$; deleting the first two columns leaves $(5,4,4,4,2)$ with $h(4)=17$ whereas $24<17+8$. Scaling both sides shows that these inequalities persist at $2t$ and $4t$.
 
-Here we can record color classes of equal frequency as a group. Suppose $n$ labels of size $q$ together receive integral block counts of total $nq$ and group loads bounded by $n$ times their respective dimensions. Form a bipartite multigraph on the row and column groups with these counts. Split each group vertex into as many clones as its size, distributing the incident edges to give degree at most $n$ at each clone. Properly edge-color with $n$ colors, then exchange alternating paths between unequal sizes until all $n$ sizes are $q$. This is possible since a difference of at least two permits a transfer decreasing the sum of squares. Merge the clones and apply Lemma~\ref{detach} after repeating the construction for each frequency group.
+To pass from frequency-group totals to individual colors, suppose $n$ colors of common size $q$ are assigned integral block totals summing to $nq$ whose group sums are at most $n$ times each group dimension. Form a bipartite multigraph between row groups and column groups with these block counts, and split each group vertex into as many clones as its size, distributing its incident edges so that every clone has degree at most $n$. Properly edge-color with $n$ colors; since any two unequal color sizes summing to $nq$ differ by at least two (or some color exceeds $q$ and another is below $q$), alternating-path exchanges equalize all $n$ colors to size $q$. Merging the clones back into their groups (collapsing any parallel edges between clones into block counts) yields valid individual-color block quotas, and Lemma~\ref{detach} realizes them after repeating for each frequency class.
 
-For even $t$ the intervals of all colors stay within single segments. For odd $t$ one extra class of size $3t$ crosses the breakpoint at $11t/2$. Table~\ref{cert} supplies the group totals for every $t$. For parity representative $e=1,2$, set $j=(t-e)/2$. In each frequency group take its three displayed vectors $A,B,C$ and use
+For even $t$, every color interval $[(i-1)/t,i/t]$ stays within a single segment of $F$; for odd $t$, one crossing class of size $3t$ straddles the breakpoint $11/2$. Write $t=e+2j$ with parity representative $e\in\{1,2\}$ and $j\ge0$. Within each frequency class, combine the three vectors $A,B,C$ in Table~\ref{cert} via
 \[
-                         A+jB+\binom{j}{2}C .
+ A+jB+\binom{j}{2}C.
 \]
-Its entries are nonnegative integers. To check the margins, a phase $(l,r)$ of slope $p$ contributes $\lfloor tr\rfloor-\lceil tl\rceil$ labels of size $tp$. A crossing, when present, contributes one label. On a fixed parity each multiplicity and each size is affine in $j$. Thus every required total and upper bound is quadratic or linear. Compute their value, first difference and second difference at $j=0$. The corresponding rows of $A,B,C$ meet the equality margins and lie below the capacity margins coefficient by coefficient. For example on odd scales the $7t$ row consists of $t$ labels. Its first vector has total seven and its next two have total $56$ each, the initial value and differences of $7(1+2j)^2$. The block capacities are checked in the same way, using row-group sizes $t(1,3,1,2)$ and column-group sizes $t(2,2,2,1)$. The coefficients $1,j,\binom j2$ are nonnegative, proving feasibility for all $j$.
+On each parity, every multiplicity and frequency is affine in $j$, so every block area, class total, and group capacity bound is a polynomial of degree at most $2$ in $j$. Since $A,B,C$ are nonnegative integers whose entries match the initial values and first two forward differences of the equality targets and satisfy those of the capacity bounds coefficientwise, and since $1,j,\binom{j}{2}\ge0$ for all $j\ge0$, the linear combination gives valid integral group quotas for all $t\ge1$.
 \end{proof}
 
 \begin{table}[p]
 \centering\small
-\caption{Ten block counts in row-major order, read across occupied blocks only. For odd $t$, frequency groups are $7t,6t,5t,4t,3t,2t$. For even $t$ omit $3t$. In each panel rows are listed in this order.}\label{cert}
-\begin{tabular}{@{}c c rrrrrrrrrr@{}}\toprule
-$t$ & vector & TL & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10\\\midrule
-odd & A & 0 & 0 & 0 & 1 & 0 & 1 & 2 & 0 & 1 & 2 \\
+\setlength{\tabcolsep}{4.5pt}
+\caption{All-scale certificate vectors for $(7,6,6,6,4,2,2)$ across the ten occupied blocks in row-major order. Frequency classes are $7t,6t,5t,4t,3t,2t$ for odd $t$, omitting $3t$ for even $t$.}\label{cert}
+\begin{tabular}{@{}ccrrrrrrrrrr@{}}\toprule
+$t$ & vec. & $(1,1)$ & $(1,2)$ & $(1,3)$ & $(1,4)$ & $(2,1)$ & $(2,2)$ & $(2,3)$ & $(3,1)$ & $(3,2)$ & $(4,1)$\\\midrule
+odd & $A$ & 0 & 0 & 0 & 1 & 0 & 1 & 2 & 0 & 1 & 2 \\
  &  & 0 & 1 & 1 & 0 & 1 & 2 & 3 & 1 & 1 & 2 \\
  &  & 1 & 0 & 0 & 0 & 0 & 2 & 1 & 1 & 0 & 0 \\
  &  & 0 & 0 & 1 & 0 & 2 & 1 & 0 & 0 & 0 & 0 \\
  &  & 0 & 1 & 0 & 0 & 2 & 0 & 0 & 0 & 0 & 0 \\
  &  & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 \\
 \addlinespace[2pt]
- & B & 0 & 0 & 0 & 8 & 0 & 8 & 16 & 0 & 8 & 16 \\
+ & $B$ & 0 & 0 & 0 & 8 & 0 & 8 & 16 & 0 & 8 & 16 \\
  &  & 0 & 11 & 5 & 0 & 8 & 13 & 27 & 8 & 8 & 16 \\
  &  & 5 & 0 & 3 & 0 & 3 & 16 & 5 & 8 & 0 & 0 \\
  &  & 0 & 5 & 6 & 0 & 22 & 11 & 0 & 0 & 0 & 0 \\
  &  & 0 & 0 & 2 & 0 & 4 & 0 & 0 & 0 & 0 & 0 \\
  &  & 11 & 0 & 0 & 0 & 11 & 0 & 0 & 0 & 0 & 0 \\
 \addlinespace[2pt]
- & C & 0 & 0 & 0 & 8 & 0 & 8 & 16 & 0 & 8 & 16 \\
+ & $C$ & 0 & 0 & 0 & 8 & 0 & 8 & 16 & 0 & 8 & 16 \\
  &  & 0 & 16 & 0 & 0 & 8 & 8 & 32 & 8 & 8 & 16 \\
  &  & 0 & 0 & 8 & 0 & 8 & 16 & 0 & 8 & 0 & 0 \\
  &  & 4 & 0 & 8 & 0 & 20 & 16 & 0 & 0 & 0 & 0 \\
  &  & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
  &  & 12 & 0 & 0 & 0 & 12 & 0 & 0 & 0 & 0 & 0 \\
 \midrule
-even & A & 0 & 0 & 0 & 4 & 0 & 4 & 8 & 0 & 4 & 8 \\
+even & $A$ & 0 & 0 & 0 & 4 & 0 & 4 & 8 & 0 & 4 & 8 \\
  &  & 2 & 6 & 0 & 0 & 2 & 6 & 16 & 4 & 4 & 8 \\
  &  & 0 & 0 & 4 & 0 & 4 & 8 & 0 & 4 & 0 & 0 \\
  &  & 0 & 2 & 4 & 0 & 12 & 6 & 0 & 0 & 0 & 0 \\
  &  & 6 & 0 & 0 & 0 & 6 & 0 & 0 & 0 & 0 & 0 \\
 \addlinespace[2pt]
- & B & 0 & 0 & 0 & 12 & 0 & 12 & 24 & 0 & 12 & 24 \\
+ & $B$ & 0 & 0 & 0 & 12 & 0 & 12 & 24 & 0 & 12 & 24 \\
  &  & 6 & 18 & 0 & 0 & 6 & 18 & 48 & 12 & 12 & 24 \\
  &  & 0 & 0 & 12 & 0 & 12 & 24 & 0 & 12 & 0 & 0 \\
  &  & 0 & 6 & 12 & 0 & 36 & 18 & 0 & 0 & 0 & 0 \\
  &  & 18 & 0 & 0 & 0 & 18 & 0 & 0 & 0 & 0 & 0 \\
 \addlinespace[2pt]
- & C & 0 & 0 & 0 & 8 & 0 & 8 & 16 & 0 & 8 & 16 \\
+ & $C$ & 0 & 0 & 0 & 8 & 0 & 8 & 16 & 0 & 8 & 16 \\
  &  & 0 & 16 & 0 & 0 & 8 & 8 & 32 & 8 & 8 & 16 \\
  &  & 0 & 0 & 8 & 0 & 8 & 16 & 0 & 8 & 0 & 0 \\
  &  & 4 & 0 & 8 & 0 & 20 & 16 & 0 & 0 & 0 & 0 \\
@@ -293,58 +422,60 @@ even & A & 0 & 0 & 0 & 4 & 0 & 4 & 8 & 0 & 4 & 8 \\
 \end{tabular}
 \end{table}
 
-\subsection{What remains integral in a four-length search}
-There is a smaller boundary on which to seek an obstruction. Orient a four-length template with $W\ge H$, row groups $(a,b,c,d)$ and column groups $(u,v,w,x)$. Suppose the desired $W$ colors have $g$ distinct frequencies $q_i$ of multiplicities $n_i$. Specify the four nonnegative integer block totals $f_{1i},\ldots,f_{4i}$ of each frequency class in the first column group. Their sums over classes must be $(au,bu,cu,du)$, their class sum at most $n_i u$, and each entry at most $n_i$ times its row-group height.
+\subsection{Boundary reduction for four row lengths}
+Orient a four-length diagram with $W\ge H$, row groups $(a,b,c,d)$, and column groups $(u,v,w,x)$. Suppose the $W$ colors fall into $g$ distinct frequencies $q_i$ with multiplicities $n_i$. Prescribe nonnegative integers $f_{1i},\dots,f_{4i}$ for each class $i$ in the leftmost column group so that $\sum_i f_{ji}=h_j u$ (for $h=(a,b,c,d)$), $\sum_{j=1}^4 f_{ji}\le n_i u$, and $f_{ji}\le n_i h_j$.
+
 \begin{prop}\label{boundary}
-Given these integer boundary totals, feasibility of the remaining six-block quotas over the reals implies existence of an integral tableau with the prescribed profile and boundary totals.
+Given such integral boundary totals $f_{ji}$, feasibility of the remaining six-block quotas over $\mathbb R_{\ge0}$ implies the existence of an integral proper coloring with the prescribed frequencies and boundary totals.
 \end{prop}
 \begin{proof}
-For class $i$ abbreviate its residual size by $Q=n_iq_i-\sum_j f_{ji}$ and the three residual row capacities by $A=n_ia-f_{1i}$, $B=n_ib-f_{2i}$, $C=n_ic-f_{3i}$. The bottom group has no remaining cells. The top group must use all $A$ tickets, since all $W$ labels occur in every top row. Put $v_i=n_iv$, $w_i=n_iw$, $x_i=n_ix$. For the remaining blocks the same three supply variables sum to $Q$. The global supplies are $av$, $a(w+x)+bw$ and $(b+c)v$. Their class intervals are
+For class $i$, set $Q_i=n_i q_i-\sum_{j=1}^4 f_{ji}$, $A_i=n_i a-f_{1i}$, $B_i=n_i b-f_{2i}$, $C_i=n_i c-f_{3i}$, and $(v_i,w_i,x_i)=(n_i v,n_i w,n_i x)$. Every color occurs once in every top row, so the top row group of class $i$ uses all $A_i$ remaining tickets. The remaining six blocks form a three-length staircase of row capacities $A_i,B_i,C_i$ and column capacities $v_i,w_i,x_i$. Exactly as in Section~\ref{sec:flow}, let $(z_i,T_i,V_i)$ be the loads in block $(1,2)$, outside column group $v$, and in blocks $(2,2){+}(3,2)$; they sum to $Q_i$, with global sums $av$, $a(w+x)+bw$, and $(b+c)v$, and class intervals
 \[
- [0,A],\quad [(Q-v_i)_+,w_i+x_i],\quad
- [(Q-A-\min(B,w_i))_+,Q-A].
+ [0,A_i],\qquad [(Q_i-v_i)_+,\,w_i+x_i],\qquad [(Q_i-A_i-\min(B_i,w_i))_+,\,Q_i-A_i].
 \]
-Write $z,T,V$ for these loads. The two independent corner intervals are
+The corner variables $X_i$ (block $(1,4)$) and $Y_i$ (block $(3,2)$) lie in
 \[
- [(T-w_i)_+,\min(x_i,A-z)],\qquad
- [(Q-A-B)_+,\min(C,V)] .
+ [(T_i-w_i)_+,\,\min(x_i,A_i-z_i)],\qquad [(Q_i-A_i-B_i)_+,\,\min(C_i,V_i)]
 \]
-They must meet totals $ax,cv$. As in Section~3, the three overflow thresholds are $\max(0,A-x_i),w_i,C$, now depending on the class. Their total budgets are $\sum_i x_i-ax-\sum_i(x_i-A)_+$, $ax$, and $bv$. The remaining lower-sum condition is $\sum_i(Q-A-B)_+\le cv$. All these conditions are necessary for fractional feasibility, as are $A\le Q\le A+B+C$. They suffice by the same integral flow with the indicated coordinate-dependent capacities. Completing the two corner sums gives integer class counts. The class splitting used in Proposition~\ref{ray} yields the tableau.
+with global targets $ax$ and $cv$. Because $\min(x_i,A_i-z_i)=x_i-(x_i-A_i)_+-(z_i-(A_i-x_i)_+)_+$, the coordinate-dependent excess thresholds for $(z_i,T_i,V_i)$ are $((A_i-x_i)_+,\,w_i,\,C_i)$ with total budgets $\sum_i x_i-ax-\sum_i(x_i-A_i)_+$, $ax$, and $bv$; the remaining lower-sum condition is $\sum_i(Q_i-A_i-B_i)_+\le cv$. These conditions are necessary for real feasibility and sufficient for integral flow with coordinate-dependent capacities. Completing $X_i$ and $Y_i$ integrally and applying the class-splitting argument of Proposition~\ref{ray} and Lemma~\ref{detach} produces the coloring.
 \end{proof}
-Consequently one need only require integrality on the four boundary entries per frequency class in a mixed integer formulation. There is also a direct test of a proposed boundary, without solving for a real completion. Use the three intervals above as $[\ell_i,h_i]$ for each supply, with its indicated thresholds $p_i$, supply total $S$, and excess budget $K$. Check $A\le Q\le A+B+C$ class by class and the lower-sum condition for the bottom-left block. Check $0\le\ell_i\le h_i$, $S-\sum_i\ell_i\ge0$, $K-\sum_i(\ell_i-p_i)_+\ge0$ for each supply, and $Q-\sum\ell_i\ge0$ at each class. Then evaluate the same 27 inequalities \eqref{cut}, replacing $q_i$ by its residual $Q$ and using each class's own thresholds in $C,D$. These are necessary and sufficient: the residual demand and supply totals agree by the prescribed block totals, and the subset maximization in Section~3 uses only the direct and excess capacities of each individual arc.
 
-The four prescribed row totals eliminate one entry per row, leaving at most $4(g-1)$ independent boundary entries. For a square bounding box every class must exhaust its capacity $n_i u$ in the first column group, leaving at most $3(g-1)$ independent boundary entries. It remains to show that there is an admissible integer choice of these entries on every four-length template, or to exhibit a template on which all choices fail. A fractional vertex of one particular allocation, or an unsuccessful integer search on one boundary, would not resolve this question.
+Thus integrality is needed only on the four boundary entries per frequency class (at most $4(g-1)$ independent parameters, or $3(g-1)$ when $W=H$, where each class saturates $n_i u$). Moreover, real extendibility of a boundary $f_{ji}$ is decided directly without linear programming: check $A_i\le Q_i\le A_i+B_i+C_i$, $\sum_i(Q_i-A_i-B_i)_+\le cv$, $0\le\ell_{ji}\le h_{ji}$, $S_j-\sum_i\ell_{ji}\ge0$, $K_j-\sum_i(\ell_{ji}-p_{ji})_+\ge0$, $Q_i-\sum_j\ell_{ji}\ge0$, and the $27$ cuts \eqref{cut} with $Q_i$ and the class-dependent thresholds above.
 
-\subsection{Four-length families beyond the small-board search}
-The boundary search selected 96 four-length templates of width 13 through 27. In each orientation some suffix of the rows fails the dominance test, and deleting the outer row group fails uniform prefix gain at an integer prefix. The templates are pairwise distinct up to common scaling and transposition. For example, the first has row-group sizes $(1,4,8,2)$ and column-group widths $(4,8,1,7)$.
+\subsection{Certified four-length templates}
+A targeted search produced $96$ primitive four-length templates of widths $13$ through $27$ (pairwise distinct up to scaling and transposition) such that, in each orientation, some row suffix fails wideness and deleting the top row group fails $h_{\mathrm{old}}(k)+a\min(k,W)\le h(k)$ at some integer $k$; the first template has row groups $(1,4,8,2)$ and column groups $(4,8,1,7)$.
 
 \begin{prop}
-Every positive integer magnification of each of these 96 templates admits a dominant coloring.
+Every positive integer magnification of each of these $96$ templates admits a dominant coloring.
 \end{prop}
 \begin{proof}
-Use the coefficient certificate of Proposition~\ref{ray} with a general period $L$ clearing all breakpoint denominators. Let $T$ be the larger of 1 and the ceilings of the reciprocals of the positive segment lengths. For $t\ge T$ a color interval crosses at most one breakpoint in its interior. For each residue modulo $L$, take the first scale $e\ge T$ in that residue and write $t=e+jL$. A segment $(l,r)$ of slope $p$ contributes $\lfloor tr\rfloor-\lceil tl\rceil$ full colors of size $tp$. At an interior breakpoint $r$ with $\theta=tr-\lfloor tr\rfloor>0$, there is also one color of size $t(\theta p+(1-\theta)p')$, where $p'$ is the next slope. The fraction $\theta$ is fixed on this residue. The block totals, class sizes and degree bounds are therefore polynomials of degree at most two in $j$. The incidence matrix specifying their margins is fixed. Three nonnegative integer allocations meeting the margins of the value, first difference and second difference yield the required class quotas as in Proposition~\ref{ray}. The finitely many scales $t<T$ are checked separately. The supplementary file \texttt{four-dilation-batch.json.gz} supplies the vectors for all 573 residue classes and all exceptional small scales, 1,737 vectors in total. The verifier recomputes the cut envelope and checks every coefficient using integer and rational arithmetic. The largest $L$ is 30 and the largest $T$ is 5.
+Let $L$ clear the denominators of all breakpoints of $F$, and let $T$ be the maximum of $1$ and $\lceil 1/(r-l)\rceil$ over all positive-slope segments $(l,r)$ of $F$. For $t\ge T$, any color interval $((i-1)/t,i/t)$ has length $1/t\le r-l$ and therefore contains at most one breakpoint in its interior. Fix a residue class modulo $L$ and let $e\ge T$ be its smallest representative; write $t=e+jL$ ($j\ge0$). A segment $(l,r)$ of slope $p$ contributes $\lfloor tr\rfloor-\lceil tl\rceil$ full colors of frequency $tp$, which is linear in $j$ since $Lr,Ll\in\mathbb Z$. At an interior breakpoint $r$ with fractional part $\theta=tr-\lfloor tr\rfloor\in(0,1)$, the straddling interval has length $\theta/t$ at slope $p$ and $(1-\theta)/t$ at the next slope $p'$, yielding one crossing color of frequency $t(\theta p+(1-\theta)p')$, with $\theta$ constant on the residue class. Hence all class totals, block areas, and group capacity margins are polynomials of degree at most $2$ in $j$. Three nonnegative integral vectors matching the margins at $j=0$ and their first and second forward differences yield valid allocations for every $t\equiv e\pmod L$ with $t\ge T$, via coefficients $1,j,\binom{j}{2}\ge0$. The finitely many scales $t<T$ are verified separately. The supplement \nolinkurl{four-dilation-batch.json.gz} stores all $1{,}737$ exact integer vectors (across $573$ residue classes and small scales, with $\max L=30$ and $\max T=5$), verified in exact rational arithmetic.
 \end{proof}
+
 \input{four-lengths}
+
 \section*{Verification}
-The files \texttt{FerrersCutCore.lean} and \texttt{FerrersAllCuts.lean} check the twenty-seven inequalities in Lean~4.33.1, for symbolic dimensions and an arbitrary list satisfying the frequency and cover hypotheses in Section~2. Each branch states the covers used and proves the resulting inequalities. \texttt{FerrersCutReduction.lean} checks the algebra of the lower bounds, the gate representation and the optimization over subsets. The arguments identifying matching ranks, applying integral max-flow and assigning individual cells are given here as mathematical proofs. The four-length supplement includes the selected templates, their boundary allocations and their magnification certificates. At scale one the verifier completes the boundary by ordinary flow and checks every block total and group capacity. The numerical certificates in Theorem~\ref{short} are checked by C++ enumeration and exact Python arithmetic. The proof of Theorem~\ref{two-prefix} is given in Section~\ref{sec:prefix}. Reproduction commands and the checked Lean sources accompany this version.
+The Lean~4.33.1 files \nolinkurl{FerrersCutCore.lean} and \nolinkurl{FerrersAllCuts.lean} formalize the symbolic cut theorem \nolinkurl{FerrersCuts.all27} covering all $27$ cases of \eqref{cut} for arbitrary positive group sizes with $W\ge H$, while \nolinkurl{FerrersCutReduction.lean} verifies the subset reduction, lower-bound identities, and hub--gate routing equivalences (\nolinkurl{allSubsetCuts_iff}, \nolinkurl{nativeCut_iff}, and \nolinkurl{hubRouting_iff}). The matching-rank formulation, integral max-flow, edge detachment, and four-length proofs are established in the text.
+
+In the four-length supplement, \nolinkurl{dilation_certificate.py} checks the six vectors of Table~\ref{cert}, \nolinkurl{four-boundary-flow.py} completes and verifies all $96$ templates at scale one, and \nolinkurl{four_dilation_batch.py} checks all $1{,}737$ certificate vectors in \nolinkurl{four-dilation-batch.json.gz}. Inside \nolinkurl{four-boundary-research/}, the C++17 enumerators (\nolinkurl{short_side_census.cpp}, \nolinkurl{rank_lift.cpp}) and Python exact-arithmetic verifiers (\nolinkurl{verify_short_side.py}, \nolinkurl{box_certificates.py}, \nolinkurl{verify_census.py}, \nolinkurl{prefix_checks.py}, \nolinkurl{check_exchange_trap.py}) verify all census counts and certificates in Theorem~\ref{short}.
 
 \section*{Author contributions and use of AI}
-Peiwei Wu and Qian Peng pursued Chow's question for diagrams with few row lengths, including the choice of a compatible core after deleting the full columns. Qian Peng is the corresponding author. Codex contributed to the flow and prefix constructions, case proofs, literature checks, manuscript drafting and revision, Lean files, and generation and testing of the computational certificates.
+Peiwei Wu and Qian Peng conceived the three-length reduction and the compatible-core approach after deleting full columns for four distinct row lengths. Qian Peng is the corresponding author. Codex assisted with the network and prefix constructions, case proofs, literature checks, initial drafting, Lean formalization, and computational certificates; Gemini assisted with manuscript revision and TikZ illustration for version~1.1.0.
 
 \begin{thebibliography}{9}
+\bibitem{akw} J.~Allsop, D.~Kotlar and I.~Wanless, Outline rectangles, allocations, and Latin Young diagrams, preprint (2025). \href{https://arxiv.org/abs/2511.10548}{arXiv:2511.10548}.
+\bibitem{mo} T.~Y. Chow, Coloring a Ferrers diagram, MathOverflow, question 203962 (2015, subsequently updated). \url{https://mathoverflow.net/questions/203962}.
 \bibitem{cfgv} T.~Y. Chow, C.~K. Fan, M.~X. Goemans and J.~Vondr\'ak,
 Wide partitions, Latin tableaux, and Rota's basis conjecture,
 \emph{Advances in Applied Mathematics} \textbf{31} (2003), 334--358.
 \href{https://doi.org/10.1016/S0196-8858(03)00015-0}{doi:10.1016/S0196-8858(03)00015-0}.
-\bibitem{mo} T.~Y. Chow, Coloring a Ferrers diagram, MathOverflow, question 203962 (2015, subsequently updated). \url{https://mathoverflow.net/questions/203962}.
 \bibitem{ct} T.~Y. Chow and M.~G. Tiefenbruck, The Latin tableau conjecture,
 \emph{Electronic Journal of Combinatorics} \textbf{32}(2) (2025), P2.48.
 \href{https://doi.org/10.37236/13248}{doi:10.37236/13248}.
-\bibitem{akw} J.~Allsop, D.~Kotlar and I. Wanless, Outline rectangles, allocations, and Latin Young diagrams, preprint (2025). \href{https://arxiv.org/abs/2511.10548}{arXiv:2511.10548}.
 \bibitem{dfl} S.~Daugherty, M.~Fahnesock, S.~Huxtable, M.~Larson, N.~Al Munayes and S.~Peacock, Counting and constructing Latin tableaux, preprint (2026). \href{https://arxiv.org/abs/2610.29291}{arXiv:2610.29291}.
-\bibitem{five} R.~McAuley, Five matchings of chromatic-difference size in a Ferrers graph, preprint (2026). \href{https://www.academia.edu/175393251/Five_Matchings_of_Chromatic_Difference_Size_in_a_Ferrers_Graph}{Author's posted manuscript}.
 \bibitem{galvin} F.~Galvin, The list chromatic index of a bipartite multigraph,
 \emph{Journal of Combinatorial Theory, Series B} \textbf{63} (1995), 153--158.
 \href{https://doi.org/10.1006/jctb.1995.1011}{doi:10.1006/jctb.1995.1011}.
+\bibitem{five} R.~McAuley, Five matchings of chromatic-difference size in a Ferrers graph, preprint (2026). \href{https://www.academia.edu/175393251/Five_Matchings_of_Chromatic_Difference_Size_in_a_Ferrers_Graph}{Author's posted manuscript}.
 \end{thebibliography}
 \end{document}
